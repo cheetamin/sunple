@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>선플 달기 운동</title>
+<meta name="description" content="유튜브에 남긴 따뜻한 댓글을 친구·가족과 함께 나누는 우리 반 선플 달기 운동">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+@font-face{font-family:'Galmuri11';src:url(fonts/Galmuri11.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{
+  --bg:#291646; --panel:#FFF0F6; --panel2:#FFE3F0; --pink:#E94B9C; --pink-d:#B92E76;
+  --gold:#FFD76A; --ink:#341D40; --ink2:#6B4E78; --purple:#7B4FD6; --purple-d:#4E2A9A;
+  --line:#4A2466; --mint:#3FBF9B;
+  --pixel:'Galmuri11','Galmuri9',monospace;
+  --body:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;}
+body{font-family:var(--body);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+#bg{position:fixed;inset:0;z-index:-1;background:#3a1d63 center bottom/cover no-repeat;transition:background-image .3s}
+#bg.login{background-image:url(img/bg_login.jpg)}
+#bg.home{background-image:url(img/bg_home.jpg)}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(41,22,70,.15),rgba(41,22,70,.0) 40%,rgba(41,22,70,.25))}
+
+/* ---------- 공통 패널 / 버튼 ---------- */
+.panel{background:var(--panel);border:4px solid var(--line);border-radius:16px;
+  box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 6px #F7C6DE, 0 7px 0 rgba(30,10,50,.55);}
+.pbtn{font-family:var(--pixel);font-size:17px;border:3px solid var(--line);border-radius:12px;padding:11px 18px;
+  background:#fff;color:var(--ink);box-shadow:inset 0 -4px 0 #E8D3EC,0 4px 0 var(--line);display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  transition:transform .08s, box-shadow .08s;text-decoration:none;white-space:nowrap}
+.pbtn:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #E8D3EC,0 1px 0 var(--line)}
+.pbtn img{height:24px;width:auto}
+.pbtn.pink{background:var(--pink);color:#fff;box-shadow:inset 0 -5px 0 var(--pink-d),inset 0 3px 0 #FF8CC6,0 4px 0 var(--line);text-shadow:0 2px 0 var(--pink-d)}
+.pbtn.purple{background:var(--purple);color:#fff;box-shadow:inset 0 -5px 0 var(--purple-d),inset 0 3px 0 #A987F0,0 4px 0 var(--line);text-shadow:0 2px 0 var(--purple-d)}
+.pbtn.gold{background:var(--gold);color:var(--ink);box-shadow:inset 0 -5px 0 #E0A93A,inset 0 3px 0 #FFF0B8,0 4px 0 var(--line)}
+.pbtn.big{font-size:21px;padding:15px 26px;border-radius:14px}
+.pbtn.sm{font-size:14px;padding:7px 12px;border-radius:10px}
+.pbtn:disabled{opacity:.55;cursor:not-allowed}
+.pbtn:focus-visible,.tab:focus-visible,.stu:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.ttl{font-family:var(--pixel);}
+input,textarea{font-family:var(--body);font-size:17px;color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;width:100%;
+  box-shadow:inset 0 3px 0 #EEDDF2;outline:none}
+input:focus,textarea:focus{border-color:var(--pink);box-shadow:inset 0 3px 0 #FFD3E8,0 0 0 4px rgba(233,75,156,.25)}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+
+#demo{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:rgba(41,22,70,.92);color:#FFE3F0;font-size:13px;
+  padding:7px 14px;border-radius:999px;border:2px solid #F7A8CF;max-width:94vw;text-align:center}
+
+/* ---------- 제목 ---------- */
+.logo{font-family:var(--pixel);font-weight:700;letter-spacing:1px;color:#fff;text-align:center;line-height:1.1;
+  text-shadow:0 3px 0 var(--line),3px 0 0 var(--line),-3px 0 0 var(--line),0 -3px 0 var(--line),3px 3px 0 var(--line),-3px 3px 0 var(--line),3px -3px 0 var(--line),-3px -3px 0 var(--line),0 7px 0 rgba(30,10,50,.6)}
+.logo .y{color:var(--gold)}
+.logo .h{color:#FF6FB5}
+
+/* ---------- 입장 화면 ---------- */
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 70px;position:relative}
+#login .logo{font-size:clamp(40px,7vw,72px)}
+#login .sub{font-family:var(--pixel);color:#fff;font-size:clamp(14px,2vw,18px);margin:14px 0 22px;text-align:center;text-shadow:0 2px 0 var(--line);line-height:1.6}
+.win{width:min(560px,100%);overflow:hidden}
+.win-bar{background:linear-gradient(#B48CF0,#9466E0);border-bottom:4px solid var(--line);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--pixel);color:#fff;font-size:14px;text-shadow:0 2px 0 var(--purple-d)}
+.win-bar i{display:inline-block;width:16px;height:16px;border:2px solid var(--line);background:#F2E6FF;margin-left:5px;border-radius:3px}
+.win-body{padding:26px 26px 28px}
+.win-body h2{font-family:var(--pixel);font-size:22px;margin:0 0 14px;text-align:center;display:flex;gap:8px;justify-content:center;align-items:center}
+.win-body h2 img{height:28px}
+.codebox{display:flex;gap:10px}
+.codebox input{text-align:center;font-family:var(--pixel);font-size:24px;letter-spacing:4px;text-transform:uppercase}
+.msg{min-height:22px;margin-top:10px;text-align:center;font-size:15px;color:var(--pink-d);font-weight:700}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:min(52vh,460px);overflow:auto;padding:4px 4px 8px}
+.stu{border:3px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  box-shadow:0 4px 0 var(--line);font-size:16px;font-weight:700;color:var(--ink);transition:transform .08s}
+.stu:hover{background:#FFF6FB;transform:translateY(-2px)}
+.stu b{font-family:var(--pixel);font-size:13px;color:#fff;background:var(--pink);border-radius:999px;padding:2px 9px;border:2px solid var(--line)}
+.stu img{height:44px}
+.deco{position:absolute;bottom:40px;width:clamp(110px,14vw,190px);pointer-events:none;filter:drop-shadow(0 6px 0 rgba(30,10,50,.4))}
+.deco.l{left:4vw}.deco.r{right:4vw}
+@media(max-width:820px){.deco{display:none}}
+.teacher-link{margin-top:18px;background:none;border:none;color:#FFE3F0;font-family:var(--pixel);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-shadow:0 2px 0 var(--line)}
+
+/* ---------- 앱 화면 ---------- */
+#app,#family,#teacher{max-width:1320px;margin:0 auto;padding:16px 16px 80px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:14px}
+.top .logo{font-size:clamp(26px,3.6vw,44px)}
+.ribbon{justify-self:start;font-family:var(--pixel);background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:0 4px 0 var(--line);
+  display:flex;align-items:center;gap:8px;font-size:16px}
+.ribbon img{height:22px}
+.me{justify-self:end;display:flex;align-items:center;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border:3px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;box-shadow:0 4px 0 var(--line);font-weight:800}
+.chip img{height:34px;width:34px;object-fit:contain;background:#FFE3F0;border-radius:50%;border:2px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.tab{font-family:var(--pixel);font-size:18px;border:3px solid var(--line);border-radius:14px;padding:12px 10px;background:#F6EEFA;color:var(--ink);
+  box-shadow:inset 0 -5px 0 #DCC8E8,0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
+.tab img{height:28px}
+.tab[aria-selected=true]{background:var(--pink);color:#fff;text-shadow:0 2px 0 var(--pink-d);box-shadow:inset 0 -5px 0 var(--pink-d),inset 0 3px 0 #FF8CC6,0 4px 0 var(--line)}
+@media(max-width:820px){
+  .top{grid-template-columns:1fr auto}
+  .top .logo{grid-column:1/-1;grid-row:1}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .tab{font-size:14px;padding:10px 4px;white-space:nowrap;gap:5px}
+  .tab img{height:22px}
+  .ribbon{white-space:nowrap;font-size:14px;padding:6px 10px}
+  .ribbon img{height:18px}
+  .chip{font-size:14px}
+  .chip img{height:28px;width:28px}
+  .me .pbtn.sm{padding:6px 9px}
+  .view{padding:14px}
+}
+@media(max-width:560px){
+  .stat{flex-direction:column;text-align:center;gap:4px;padding:10px 6px}
+  .stat img{height:30px}
+  .stat .n{font-size:22px}
+  .stat .l{font-size:12px;word-break:keep-all}
+  .goal{text-align:left}
+  .me .pbtn.sm span,.me .pbtn.sm{font-size:0;gap:0}
+  .me .pbtn.sm img{height:22px}
+  .fam-hero img{height:80px}
+  .fam-hero p{font-size:15px;word-break:keep-all}
+  #app,#family,#teacher{padding:12px 10px 80px}
+}
+p,.hint,.note{word-break:keep-all}
+.view{padding:20px}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vhead h2{font-family:var(--pixel);font-size:24px;margin:0;display:flex;align-items:center;gap:10px}
+.vhead h2 img{height:34px}
+.hint{color:var(--ink2);font-size:15px;margin:0}
+
+/* 통계 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 #E3C5DD}
+.stat img{height:36px}
+.stat .n{font-family:var(--pixel);font-size:26px;color:var(--pink);line-height:1}
+.stat .l{font-size:13px;color:var(--ink2);font-weight:700}
+.goal{flex-direction:column;align-items:stretch;gap:6px}
+.goal .row{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.bar{height:20px;border:3px solid var(--line);border-radius:999px;background:#F3E6F8;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--pink) 0 14px,#FF79BC 14px 28px);width:0;transition:width .6s}
+@media(max-width:820px){.stats{grid-template-columns:repeat(3,1fr)}.goal{grid-column:1/-1}}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{border:3px solid var(--line);border-radius:999px;background:#fff;padding:6px 14px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--line)}
+.fchip.on{background:var(--purple);color:#fff}
+
+/* 선플 카드 (담벼락) */
+.wall{columns:4 270px;column-gap:14px}
+.card{break-inside:avoid;margin:0 0 14px;background:#fff;border:3px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 0 #D9B7D3;display:inline-block;width:100%;
+  animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.card .ch{display:flex;align-items:center;gap:9px;padding:10px 12px}
+.card .ch img.av{height:36px;width:36px;object-fit:contain;background:#FFE3F0;border:2px solid var(--line);border-radius:50%}
+.card .who{font-weight:800;font-size:15px;line-height:1.2}
+.card .when{font-size:12px;color:var(--ink2);font-weight:600}
+.card .del{margin-left:auto;background:none;border:none;padding:4px;opacity:.65}
+.card .del img{height:22px}
+.card .shot{display:block;width:100%;background:#1b1325;border-top:3px solid var(--line);border-bottom:3px solid var(--line);cursor:zoom-in;padding:0}
+.card .shot img{display:block;width:100%;max-height:420px;object-fit:contain}
+.yt{display:flex;gap:10px;align-items:center;padding:10px 12px;text-decoration:none;color:inherit;background:#FFF6FB;border-bottom:2px dashed #EBC6DC}
+.yt .th{position:relative;flex:0 0 96px;height:54px;border-radius:8px;overflow:hidden;background:#2a1a3a;border:2px solid var(--line)}
+.yt .th img{width:100%;height:100%;object-fit:cover}
+.yt .th::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:18px;transform:translate(-50%,-50%);background:#FF2D55;border-radius:5px;
+  box-shadow:0 0 0 2px #fff}
+.yt .th::before{content:"";position:absolute;left:50%;top:50%;z-index:1;transform:translate(-35%,-50%);border:5px solid transparent;border-left:8px solid #fff}
+.yt .tt{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt .go{font-size:12px;color:var(--pink-d);font-weight:800}
+.card .note{padding:10px 14px 2px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.card .note::before{content:"💬 ";}
+.card .cf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;flex-wrap:wrap}
+.heart{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--line);border-radius:999px;background:#fff;padding:5px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--line)}
+.heart img{height:20px}
+.heart.on{background:#FFE0EF}
+.heart.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.18)}}
+.famc{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:14px;color:var(--purple-d);background:#EFE6FF;border:2px solid #C9B2F2;border-radius:999px;padding:5px 11px}
+.empty{text-align:center;padding:40px 10px;color:var(--ink2);font-size:16px;line-height:1.7}
+.empty img{height:110px;display:block;margin:0 auto 10px}
+
+/* 올리기 */
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.up-grid{grid-template-columns:1fr}}
+.step{background:#fff;border:3px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 0 #E3C5DD}
+.step h3{font-family:var(--pixel);font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.step h3 .no{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);border:3px solid var(--line);font-size:16px}
+.step p{margin:0 0 12px;color:var(--ink2);font-size:14px;line-height:1.5}
+.drop{border:3px dashed #C79BD6;border-radius:14px;background:#FBF4FD;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  text-align:center;padding:14px;cursor:pointer;transition:background .15s,border-color .15s;position:relative}
+.drop.over{background:#FFE6F3;border-color:var(--pink)}
+.drop img.ic{height:64px}
+.drop .big{font-family:var(--pixel);font-size:18px}
+.drop .small{font-size:13px;color:var(--ink2)}
+.drop img.pv{max-height:330px;border-radius:10px;border:3px solid var(--line);background:#1b1325}
+.linkrow{display:flex;gap:8px}
+.ytpv{margin-top:12px;display:none}
+.ytpv.show{display:flex}
+.ytpv .yt{border:3px solid var(--line);border-radius:12px;width:100%;background:#F2FFF9}
+.ok{color:#14805F;font-weight:800;font-size:14px;margin-top:8px}
+.bad{color:var(--pink-d);font-weight:800;font-size:14px;margin-top:8px}
+.howto{margin-top:12px;background:#FFF8E1;border:2px solid #F0CF7A;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+.howto b{color:#A0620A}
+.submit-row{display:flex;justify-content:center;margin-top:18px}
+
+/* 내 기록 */
+.mine-top{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-bottom:18px}
+@media(max-width:820px){.mine-top{grid-template-columns:1fr}}
+.prof{background:#fff;border:3px solid var(--line);border-radius:16px;padding:16px;text-align:center;box-shadow:0 5px 0 #E3C5DD}
+.prof > img{height:96px}
+.prof .nm{font-family:var(--pixel);font-size:22px;margin:6px 0 10px}
+.prof .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.prof .nums div{background:#FFF0F6;border:2px solid #F0C3DA;border-radius:10px;padding:8px 4px}
+.prof .nums b{display:block;font-family:var(--pixel);font-size:22px;color:var(--pink)}
+.prof .nums span{font-size:12px;font-weight:700;color:var(--ink2)}
+.share{background:linear-gradient(135deg,#FFF4C9,#FFE1EF);border:3px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 5px 0 #E3C5DD;position:relative;overflow:hidden}
+.share h3{font-family:var(--pixel);font-size:22px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.share h3 img{height:36px}
+.share p{margin:0 0 12px;font-size:15px;line-height:1.6}
+.share .lk{display:flex;gap:8px;margin-bottom:12px}
+.share .lk input{font-size:14px;padding:10px 12px;background:#fff}
+.share .btns{display:flex;gap:10px;flex-wrap:wrap}
+.share .peek{position:absolute;right:14px;top:10px;height:80px;opacity:.9}
+@media(max-width:600px){.share .peek{display:none}}
+
+/* 순위 */
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:6px 0 20px;flex-wrap:wrap}
+.pod{text-align:center;width:150px}
+.pod .av{height:74px}
+.pod .nm{font-weight:800;font-size:16px;margin:4px 0}
+.pod .blk{border:3px solid var(--line);border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.pod .blk img{height:54px}
+.pod .blk b{font-family:var(--pixel);font-size:18px;margin-top:2px}
+.pod.p1 .blk{height:150px;background:var(--gold)}
+.pod.p2 .blk{height:118px;background:#E4E1F2}
+.pod.p3 .blk{height:96px;background:#F7C9A8}
+.rank{width:100%;border-collapse:separate;border-spacing:0 6px}
+.rank td{background:#fff;padding:9px 12px;border-top:2px solid #EBD3E3;border-bottom:2px solid #EBD3E3;font-size:15px}
+.rank td:first-child{border-left:2px solid #EBD3E3;border-radius:12px 0 0 12px;font-family:var(--pixel);width:56px;text-align:center}
+.rank td:last-child{border-right:2px solid #EBD3E3;border-radius:0 12px 12px 0;text-align:right}
+.rank .meR td{background:#FFF0B8}
+.rank .nmcell{display:flex;align-items:center;gap:8px;font-weight:800}
+.rank .nmcell img{height:30px}
+.tag0{font-size:12px;font-weight:800;color:var(--purple-d);background:#EFE6FF;border-radius:999px;padding:3px 9px}
+
+/* 가족 화면 */
+.fam-hero{display:flex;gap:18px;align-items:center;padding:20px 22px;margin-bottom:16px}
+.fam-hero img{height:110px}
+.fam-hero h1{font-family:var(--pixel);font-size:clamp(22px,3vw,32px);margin:0 0 6px}
+.fam-hero p{margin:0;font-size:16px;line-height:1.65}
+@media(max-width:600px){.fam-hero{flex-direction:column;text-align:center}}
+.fam-btn{background:var(--purple)!important;color:#fff;border-color:var(--line)}
+
+/* 모달 */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(25,10,45,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{width:min(520px,100%);padding:24px;text-align:center;max-height:92vh;overflow:auto}
+.modal .box h3{font-family:var(--pixel);font-size:24px;margin:6px 0 8px}
+.modal .box p{font-size:16px;line-height:1.6;margin:0 0 14px}
+.modal .box .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.modal .cel{height:110px}
+#lightbox{cursor:zoom-out}
+#lightbox img{max-width:96vw;max-height:90vh;border:4px solid var(--line);border-radius:12px;background:#111}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-200%);visibility:hidden;z-index:90;background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;
+  border:3px solid var(--gold);font-weight:800;transition:transform .25s;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+
+/* 교사 */
+.t-grid{display:grid;grid-template-columns:380px 1fr;gap:16px}
+@media(max-width:900px){.t-grid{grid-template-columns:1fr}}
+.t-grid label{display:block;font-weight:800;margin:12px 0 6px;font-size:15px}
+.paste{border:3px dashed #C79BD6;border-radius:14px;background:#FBF4FD;padding:14px;text-align:center;cursor:text;outline:none;transition:background .15s,border-color .15s}
+.paste:focus,.paste.over{background:#FFE6F3;border-color:var(--pink)}
+.paste b{font-family:var(--pixel);font-size:16px;display:block;margin-bottom:4px}
+.paste span{font-size:13px;color:var(--ink2);line-height:1.5}
+.rtbl-wrap{margin-top:10px;max-height:360px;overflow:auto;border:3px solid var(--line);border-radius:12px;background:#fff}
+.rtbl{width:100%;border-collapse:collapse}
+.rtbl th{position:sticky;top:0;background:#F3E6F8;font-size:14px;padding:7px;border-bottom:2px solid var(--line);z-index:1}
+.rtbl td{padding:3px 5px;border-bottom:1px solid #F0DDEA}
+.rtbl input{padding:6px 8px;font-size:15px;border-width:2px;border-radius:8px;box-shadow:none}
+.rtbl td:first-child{width:76px}.rtbl td:last-child{width:40px;text-align:center}
+.rtbl .x{background:none;border:none;font-size:18px;color:var(--pink-d);padding:4px 8px}
+.rtbl tr.dup input{border-color:var(--pink);background:#FFE6F3}
+.rtools{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;font-weight:700;color:var(--ink2);gap:8px;flex-wrap:wrap}
+.tlist{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto}
+.trow{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #EBD3E3;border-radius:12px;padding:8px}
+.trow > img{width:84px;height:60px;object-fit:cover;border-radius:8px;border:2px solid var(--line);background:#222}
+.trow .tx{flex:1;min-width:0;font-size:14px}
+.trow .tx b{display:block}
+.trow .tx a{color:var(--pink-d);word-break:break-all}
+.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 16px}
+.avopt{min-width:0;height:92px;border:3px solid var(--line);border-radius:14px;background:#fff;padding:6px;box-shadow:0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .08s}
+.avopt img{display:block;height:70px;width:auto;max-width:100%;object-fit:contain}
+.avopt:hover{transform:translateY(-2px);background:#FFF6FB}
+.avopt.on{background:#FFE0EF;border-color:var(--pink);box-shadow:0 4px 0 var(--pink-d),0 0 0 4px rgba(233,75,156,.3)}
+@media(max-width:480px){.avgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.avopt{height:80px}.avopt img{height:58px}}
+.modal .box.wide{width:min(600px,100%)}
+.modal .box{overflow-x:hidden}
+.chip{cursor:pointer;font-family:inherit}
+.prof .chg{margin-top:10px}
+.guide{background:#fff;border:3px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 5px 0 #E3C5DD;margin-bottom:16px}
+.guide h3{font-family:var(--pixel);font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guide h3 img{height:30px}
+.guide h3 .pbtn{margin-left:auto}
+.gbody{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media(max-width:820px){.gbody{grid-template-columns:1fr}}
+.ytc{background:#0f0f0f;color:#f1f1f1;border-radius:12px;padding:14px 16px;display:flex;gap:12px;font-size:15px;line-height:1.7;border:3px solid var(--line)}
+.ytc .dot{flex:0 0 34px;height:34px;border-radius:50%;background:#3ea6ff;display:grid;place-items:center;font-size:16px}
+.ytc .id{font-size:12px;color:#aaa;margin-bottom:2px}
+.ytc .txt{white-space:pre-wrap;word-break:keep-all}
+.ytc .mine{display:block;background:#4A2F00;color:#FFD76A;border:2px dashed #FFD76A;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:700}
+.tips{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tips .tt{font-weight:800;color:var(--pink-d);font-size:14px}
+.tips ul{margin:0;padding-left:18px;line-height:1.75}
+.tips li b{color:var(--purple-d)}
+.ex-wrap{margin-bottom:16px}
+.ex-wrap:empty{display:none}
+.card.ex{border-color:var(--gold);box-shadow:0 5px 0 #E0A93A;background:#FFFCEB;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:stretch}
+.card.ex .shot{border:none;border-right:3px solid var(--line)}
+.card.ex .shot img{max-height:260px;height:100%;object-fit:contain}
+.card.ex .exr{display:flex;flex-direction:column}
+.pin{font-family:var(--pixel);font-size:13px;background:var(--gold);border:2px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:6px}
+@media(max-width:700px){.card.ex{grid-template-columns:1fr}.card.ex .shot{border-right:none;border-bottom:3px solid var(--line)}.card.ex .shot img{height:auto;max-height:220px}}
+.codebig{font-family:var(--pixel);font-size:34px;letter-spacing:4px;color:var(--pink);background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 14px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.tcard{background:#fff;border:3px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 5px 0 #E3C5DD;margin-bottom:16px}
+.tcard h3{font-family:var(--pixel);font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.tcard h3 img{height:26px}
+.tcard .drop{min-height:150px}
+.ttabs{display:flex;gap:8px;justify-content:center;margin:4px 0 14px}
+.ttabs button{border:3px solid var(--line);border-radius:999px;background:#fff;padding:7px 14px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.ttabs button.on{background:var(--purple);color:#fff}
+.tform{display:flex;flex-direction:column;gap:8px;text-align:left}
+.tform label{font-weight:800;font-size:14px}
+.tform small{color:var(--ink2);font-weight:500}
+.qrbox{width:min(760px,100%)!important}
+.qrbox .qr{background:#fff;border:4px solid var(--line);border-radius:16px;padding:14px;width:min(62vh,440px,100%);margin:6px auto 12px}
+.qrbox .qr svg{display:block;width:100%;height:auto}
+.qrbox .cd{font-family:var(--pixel);font-size:clamp(34px,6vw,56px);letter-spacing:6px;color:var(--pink);margin:0}
+.qrbox .url{font-size:13px;color:var(--ink2);word-break:break-all;margin:4px 0 12px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{border:3px solid var(--line);border-radius:16px;background:#fff;padding:16px 10px 14px;box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .08s}
+.role:hover{transform:translateY(-2px);background:#FFF6FB}
+.role img{height:76px}
+.role b{font-family:var(--pixel);font-size:19px}
+.role span{font-size:13px;color:var(--ink2);line-height:1.45;word-break:keep-all}
+.role.par{background:#F5EEFF}
+body.parent .tabs{grid-template-columns:repeat(3,1fr)}
+body.parent [data-tab=upload],body.parent #settingsBtn,body.parent #avBtn,body.parent .student-only{display:none!important}
+body:not(.parent) .parent-only{display:none!important}
+.pbadge{font-family:var(--pixel);font-size:12px;background:var(--purple);color:#fff;border-radius:999px;padding:2px 8px;margin-left:2px}
+.invite{background:#fff;border:2px dashed #C9A9E8;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.7;margin-bottom:12px}
+.invite b.cd{font-family:var(--pixel);color:var(--pink);font-size:18px;letter-spacing:2px}
+.sv{text-align:left}
+.sv .q{background:#fff;border:2px solid #EBD3E3;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.sv .q p{margin:0 0 8px;font-weight:800;font-size:15px;line-height:1.45}
+.sv .sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sv .sc button{border:2px solid var(--line);border-radius:12px;background:#FBF4FD;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--ink2);box-shadow:0 3px 0 var(--line)}
+.sv .sc button span{font-size:24px;line-height:1.1}
+.sv .sc button.on{background:var(--pink);color:#fff;border-color:var(--line)}
+.sv textarea{min-height:70px;font-size:15px}
+.svr .row{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px;align-items:center;font-size:14px;padding:5px 0;border-bottom:1px dashed #F0D2E2}
+.svr .row .b{height:14px;border:2px solid var(--line);border-radius:999px;background:#F3E6F8;overflow:hidden}
+.svr .row .b i{display:block;height:100%;background:var(--pink)}
+.svr .row b{font-family:var(--pixel);text-align:right}
+.svr .cm{font-size:14px;background:#FFF8E1;border-radius:10px;padding:6px 10px;margin-top:6px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="bg" class="login"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="demo" class="hidden">체험판이에요 · 기록은 이 기기에만 저장돼요 (QR 입장은 실제 서버판에서 작동해요)</div>
+
+<!-- ============ 입장 ============ -->
+<section id="login" class="hidden">
+  <img class="deco l" src="img/c_cheer_boy.webp" alt="">
+  <img class="deco r" src="img/c_cheer_girl.webp" alt="">
+  <div class="logo"><span class="h">♥</span> 선플 <span class="y">달기</span> 운동 <span class="h">♥</span></div>
+  <div class="sub">유튜브에 남긴 따뜻한 댓글,<br>친구와 가족에게 자랑해요!</div>
+
+  <div class="win panel">
+    <div class="win-bar"><span>sunple.exe</span><span><i></i><i></i><i></i></span></div>
+    <div class="win-body" id="stepCode">
+      <h2><img src="img/heart_chat.webp" alt="">학급 코드 입력</h2>
+      <form class="codebox" id="codeForm" autocomplete="off">
+        <input id="codeIn" maxlength="20" placeholder="학급 코드" aria-label="학급 코드" autocapitalize="characters" spellcheck="false">
+        <button class="pbtn pink" type="submit">입장</button>
+      </form>
+      <div class="msg" id="codeMsg"></div>
+    </div>
+    <div class="win-body hidden" id="stepRole">
+      <h2><img src="img/c_school.webp" alt=""><span><span id="roleCls">우리 반</span>에 누구로 들어갈까요?</span></h2>
+      <div class="roles">
+        <button class="role" type="button" data-role="student"><img src="img/c_cheer_boy.webp" alt=""><b>학생으로 입장</b><span>선플을 올리고<br>친구에게 하트를 보내요</span></button>
+        <button class="role par" type="button" data-role="parent"><img src="img/c_heart_bubble.webp" alt=""><b>학부모로 입장</b><span>우리 아이와 반 친구들의<br>선플을 보고 응원해요</span></button>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:16px"><button class="pbtn sm" data-back type="button">← 학급 코드 다시 입력</button></div>
+    </div>
+    <div class="win-body hidden" id="stepName">
+      <h2 id="rosterTitle"><img src="img/c_avatar_01.webp" alt="">내 번호와 이름을 골라요</h2>
+      <div class="roster" id="roster"></div>
+      <div style="display:flex;justify-content:center;margin-top:14px">
+        <button class="pbtn sm" id="backCode" type="button">← 뒤로</button>
+      </div>
+    </div>
+  </div>
+  <button class="teacher-link" id="openTeacher" type="button">선생님 관리실</button>
+</section>
+
+<!-- ============ 학생 앱 ============ -->
+<section id="app" class="hidden">
+  <header class="top">
+    <div class="ribbon"><img src="img/c_school.webp" alt=""><span id="clsName">우리 반</span></div>
+    <div class="logo"><span class="h">♥</span> 선플 <span class="y">달기</span> 운동 <span class="h">♥</span></div>
+    <div class="me">
+      <button class="chip" id="meChip" type="button" title="내 캐릭터 바꾸기"><img id="meAv" src="img/c_avatar_01.webp" alt=""><span id="meName"></span></button>
+      <button class="pbtn sm" id="settingsBtn" type="button" title="설정"><img src="img/gear.webp" alt="">설정</button>
+      <button class="pbtn sm" id="logout" type="button" title="나가기"><img src="img/exit.webp" alt="">나가기</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="wall"><img src="img/heart_chat.webp" alt="">우리 반 선플 벽</button>
+    <button class="tab" role="tab" data-tab="upload"><img src="img/pencil.webp" alt="">선플 올리기</button>
+    <button class="tab" role="tab" data-tab="mine"><img src="img/home.webp" alt=""><span class="student-only">내 기록 · 가족 초대</span><span class="parent-only">우리 아이 기록</span></button>
+    <button class="tab" role="tab" data-tab="rank"><img src="img/trophy.webp" alt="">선플왕</button>
+  </nav>
+
+  <!-- 선플 벽 -->
+  <main class="panel view" id="v-wall">
+    <div class="stats">
+      <div class="stat"><img src="img/heart_chat.webp" alt=""><div><div class="n" id="sPosts">0</div><div class="l">우리 반 선플</div></div></div>
+      <div class="stat"><img src="img/heart.webp" alt=""><div><div class="n" id="sHearts">0</div><div class="l">친구 하트</div></div></div>
+      <div class="stat"><img src="img/home.webp" alt=""><div><div class="n" id="sFam">0</div><div class="l">가족 응원</div></div></div>
+      <div class="stat goal"><div class="row"><span>🎯 우리 반 공동 목표</span><span><b id="gNow" style="color:var(--pink)">0</b> / <span id="gMax">100</span>개</span></div><div class="bar"><i id="gBar"></i></div></div>
+    </div>
+    <div class="vhead">
+      <h2><img src="img/heart_chat.webp" alt="">우리 반 선플 벽</h2>
+      <div class="chips" id="wallFilter">
+        <button class="fchip on" data-f="all">모두 보기</button>
+        <button class="fchip" data-f="me"><span class="student-only">내 선플</span><span class="parent-only">우리 아이</span></button>
+        <button class="fchip" data-f="hot">하트 많은 순</button>
+      </div>
+    </div>
+    <p class="hint" style="margin:-4px 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="student-only">친구의 선플을 읽고 <b>💗 하트</b>로 칭찬해 주세요. 사진을 누르면 크게 볼 수 있어요.</span><span class="parent-only">아이들이 유튜브에 남긴 따뜻한 댓글이에요. <b>💜 가족 응원</b>으로 칭찬해 주세요!</span>
+      <button class="pbtn sm gold" id="guideBtn" type="button"><img src="img/heart_chat.webp" alt="">댓글 쓰는 법</button></p>
+    <div class="ex-wrap" id="exWall"></div>
+    <div class="wall" id="wall"></div>
+  </main>
+
+  <!-- 올리기 -->
+  <main class="panel view hidden" id="v-upload">
+    <div class="vhead">
+      <h2><img src="img/pencil.webp" alt="">선플 올리기</h2>
+      <p class="hint">유튜브에 남긴 내 선플을 두 가지로 인증해요.</p>
+    </div>
+    <div class="guide" id="guideUp"></div>
+    <div class="ex-wrap" id="exUp"></div>
+    <div class="up-grid">
+      <div class="step">
+        <h3><span class="no">1</span>댓글 캡처 사진</h3>
+        <p>내가 쓴 댓글이 잘 보이게 화면을 캡처해서 올려요. 유튜브 <b>계정 이름이 실명이면 가리고</b> 찍어요.</p>
+        <label class="drop" id="drop" tabindex="0">
+          <input type="file" id="file" accept="image/*" hidden>
+          <div id="dropInner">
+            <img class="ic" src="img/upload.webp" alt="">
+            <div class="big">사진 고르기</div>
+            <div class="small">눌러서 고르거나, 끌어다 놓거나,<br>캡처 후 <b>Ctrl+V</b>로 붙여 넣어요</div>
+          </div>
+        </label>
+      </div>
+      <div class="step">
+        <h3><span class="no">2</span>유튜브 영상 링크</h3>
+        <p>선플을 남긴 영상의 주소를 복사해서 붙여 넣어요.</p>
+        <div class="linkrow">
+          <input id="ytIn" placeholder="https://youtu.be/..." inputmode="url" aria-label="유튜브 링크">
+          <button class="pbtn sm purple" id="pasteBtn" type="button">붙여넣기</button>
+        </div>
+        <div id="ytMsg"></div>
+        <div class="ytpv" id="ytPv"></div>
+        <div class="howto">📱 <b>휴대폰</b>: 영상 아래 <b>[공유]</b> → <b>[링크 복사]</b><br>💻 <b>컴퓨터</b>: 영상 아래 <b>[공유]</b> → <b>[복사]</b> 또는 주소창 주소 복사</div>
+        <h3 style="margin-top:16px;font-size:16px"><span class="no" style="background:#EFE6FF">+</span>내가 남긴 선플 한 줄 <span style="font-family:var(--body);font-size:13px;color:var(--ink2)">(선택)</span></h3>
+        <textarea id="noteIn" maxlength="200" placeholder="예) 영상 덕분에 종이접기를 배웠어요! 고맙습니다 😊"></textarea>
+      </div>
+    </div>
+    <div class="submit-row"><button class="pbtn pink big" id="submitBtn" type="button"><img src="img/check.webp" alt="">선플 올리기</button></div>
+  </main>
+
+  <!-- 내 기록 -->
+  <main class="panel view hidden" id="v-mine">
+    <div class="mine-top">
+      <div class="prof">
+        <img id="pAv" src="img/c_avatar_01.webp" alt="">
+        <div class="nm" id="pName"></div>
+        <div class="nums">
+          <div><b id="pPosts">0</b><span>내 선플</span></div>
+          <div><b id="pHearts">0</b><span>친구 하트</span></div>
+          <div><b id="pFam">0</b><span>가족 응원</span></div>
+        </div>
+        <button class="pbtn sm chg" id="avBtn" type="button"><img src="img/gear.webp" alt="">내 캐릭터 바꾸기</button>
+      </div>
+      <div class="share student-only">
+        <img class="peek" src="img/c_heart_bubble.webp" alt="">
+        <h3><img src="img/home.webp" alt="">가족도 함께 봐요</h3>
+        <p>가족도 우리 반 선플 벽에 들어올 수 있어요. 가족이 보내 준 <b>💜 가족 응원</b>은 내 카드에 따로 쌓여요!</p>
+        <div class="invite">① 사이트에서 학급 코드 <b class="cd" data-code-show></b> 입력<br>② <b>[학부모로 입장]</b> 누르기<br>③ <b data-me-name></b> 고르기</div>
+        <div class="btns"><button class="pbtn gold" id="inviteBtn" type="button"><img src="img/megaphone.webp" alt="">가족 초대 문자 복사</button></div>
+      </div>
+      <div class="share parent-only">
+        <img class="peek" src="img/c_heart_bubble.webp" alt="">
+        <h3><img src="img/heart.webp" alt="">학부모님, 반가워요!</h3>
+        <p>우리 아이가 유튜브에 남긴 따뜻한 댓글(선플)을 모아 볼 수 있어요.<br>카드 아래 <b>💜 가족 응원</b>을 누르면 아이 화면에 응원이 쌓여요.</p>
+        <p style="font-size:14px;color:var(--ink2);margin:0">학부모 입장에서는 글을 올리거나 지울 수 없어요. 반 친구들의 선플에도 응원을 보내 주세요!</p>
+      </div>
+    </div>
+    <div class="vhead"><h2><img src="img/clipboard.webp" alt=""><span class="student-only">내가 올린 선플</span><span class="parent-only">우리 아이가 올린 선플</span></h2></div>
+    <div class="wall" id="mineWall"></div>
+  </main>
+
+  <!-- 순위 -->
+  <main class="panel view hidden" id="v-rank">
+    <div class="vhead"><h2><img src="img/trophy.webp" alt="">우리 반 선플왕</h2><p class="hint">선플 개수 → 받은 하트 순서로 정해요.</p></div>
+    <div class="podium" id="podium"></div>
+    <table class="rank" id="rankTbl"></table>
+  </main>
+</section>
+
+<!-- ============ 가족 화면 ============ -->
+<section id="family" class="hidden">
+  <div class="panel fam-hero">
+    <img id="fAv" src="img/c_avatar_01.webp" alt="">
+    <div>
+      <h1 id="fTitle">선플 기록</h1>
+      <p id="fDesc">유튜브 영상에 남긴 따뜻한 댓글(선플)을 모아 두었어요.<br>카드 아래 <b>💜 가족 응원</b> 버튼으로 칭찬해 주세요!</p>
+    </div>
+  </div>
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat"><img src="img/heart_chat.webp" alt=""><div><div class="n" id="fPosts">0</div><div class="l">남긴 선플</div></div></div>
+    <div class="stat"><img src="img/heart.webp" alt=""><div><div class="n" id="fHearts">0</div><div class="l">친구 하트</div></div></div>
+    <div class="stat"><img src="img/home.webp" alt=""><div><div class="n" id="fFam">0</div><div class="l">가족 응원</div></div></div>
+  </div>
+  <main class="panel view"><div class="wall" id="famWall"></div></main>
+</section>
+
+<!-- ============ 교사 관리실 ============ -->
+<section id="teacher" class="hidden">
+  <header class="top">
+    <div class="ribbon"><img src="img/c_teacher.webp" alt="">선생님 관리실</div>
+    <div class="logo" style="font-size:clamp(24px,3vw,38px)"><span class="h">♥</span> 선플 <span class="y">달기</span> 운동 <span class="h">♥</span></div>
+    <div class="me"><button class="pbtn sm" id="tExit" type="button"><img src="img/exit.webp" alt="">나가기</button></div>
+  </header>
+  <main class="panel view">
+    <div class="t-grid">
+      <div>
+        <div class="tcard">
+          <h3><img src="img/c_school.webp" alt="">우리 반 학급 코드</h3>
+          <div class="codebig" id="tCodeShow">-</div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center">
+            <button class="pbtn purple" id="tQr" type="button">📱 학급 QR 띄우기</button>
+            <button class="pbtn sm" id="tCopyCode" type="button">입장 주소 복사</button>
+            <button class="pbtn sm" id="tParent" type="button">학부모 안내문 복사</button>
+          </div>
+        </div>
+        <div class="tcard">
+          <h3><img src="img/gear.webp" alt="">학급 설정</h3>
+          <div class="tform">
+            <label for="tName">학급 이름</label><input id="tName" maxlength="30" placeholder="예) 사랑가득반">
+            <label for="tGoal">우리 반 공동 목표 <small>(선플 개수)</small></label><input id="tGoal" type="number" min="1" max="9999">
+            <label>학생 명단</label>
+          </div>
+          <div class="paste" id="pasteZone" tabindex="0" role="textbox" aria-label="명단 붙여넣기 칸">
+            <b>📋 여기를 누르고 Ctrl+V</b>
+            <span>엑셀·한글 표에서 <b style="display:inline;font-family:inherit;font-size:inherit">번호와 이름 칸</b>을 함께 드래그해 복사한 뒤 붙여 넣어요.<br>이름만 복사하면 1번부터 차례로 번호를 매겨요. 다른 칸(성별 등)이 섞여도 괜찮아요.</span>
+          </div>
+          <div class="rtbl-wrap"><table class="rtbl"><thead><tr><th>번호</th><th>이름</th><th></th></tr></thead><tbody id="rBody"></tbody></table></div>
+          <div class="rtools"><span id="rCount">0명</span>
+            <span style="display:flex;gap:6px"><button class="pbtn sm" id="rAdd" type="button">+ 한 명 추가</button><button class="pbtn sm" id="rClear" type="button">모두 지우기</button></span></div>
+          <div class="tform" style="margin-top:12px">
+            <label for="tGuide">댓글 예시 문구 <small>(학생 화면 '댓글 쓰는 법'에 보여요 · 괄호 안은 학생이 직접 쓰는 부분)</small></label>
+            <textarea id="tGuide" style="min-height:150px;font-size:15px"></textarea>
+            <button class="pbtn sm" id="tGuideReset" type="button" style="align-self:flex-start">기본 문구로 되돌리기</button>
+            <label for="tNewPin">선생님 비밀번호 바꾸기 <small>(바꿀 때만 입력)</small></label><input id="tNewPin" type="password" placeholder="새 비밀번호 (4자리 이상)" autocomplete="new-password">
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px"><button class="pbtn pink" id="tSave" type="button">저장하기</button></div>
+          <div class="msg" id="tMsg" style="text-align:left"></div>
+        </div>
+      </div>
+      <div>
+        <div class="tcard">
+          <h3><img src="img/c_teacher.webp" alt="">선생님 예시 <small style="font-family:var(--body);font-size:13px;color:var(--ink2)">학급에 1개 · 선플 벽 맨 위에 고정돼요</small></h3>
+          <div class="ex-wrap" id="exTeacher"></div>
+          <div class="up-grid">
+            <label class="drop" id="tDrop" tabindex="0">
+              <input type="file" id="tFile" accept="image/*" hidden>
+              <div id="tDropInner"><img class="ic" src="img/upload.webp" alt=""><div class="big">예시 캡처 사진</div><div class="small">눌러서 고르거나 끌어다 놓거나 Ctrl+V</div></div>
+            </label>
+            <div class="tform">
+              <label for="tYt">유튜브 영상 링크</label><input id="tYt" placeholder="https://youtu.be/..." inputmode="url">
+              <label for="tNote">한 줄 안내 <small>(선택)</small></label><textarea id="tNote" maxlength="200" placeholder="예) 영상에서 고마웠던 점을 구체적으로 써 보세요!" style="min-height:70px"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn pink sm" id="tExSave" type="button">예시 올리기</button><button class="pbtn sm" id="tExDel" type="button">예시 지우기</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="tcard">
+          <h3><img src="img/clipboard.webp" alt="">만족도 조사 결과</h3>
+          <div class="chips" id="svTabs" style="margin-bottom:10px"><button class="fchip on" data-r="student">학생 <span></span></button><button class="fchip" data-r="parent">학부모 <span></span></button>
+            <button class="pbtn sm" id="svCopy" type="button" style="margin-left:auto">표로 복사 (엑셀)</button></div>
+          <div class="svr" id="svBox"></div>
+          <p class="hint" style="margin-top:8px;font-size:13px">학생은 선플을 1개 이상 올리면, 학부모는 자녀 선플에 💜 응원을 누르면 조사 창이 떠요. 1인 1응답이에요.</p>
+        </div>
+        <div class="vhead"><h2 style="font-size:22px">올라온 선플 <span id="tCount" style="color:var(--pink)"></span></h2><p class="hint">잘못 올린 글은 지울 수 있어요.</p></div>
+        <div class="tlist" id="tList"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div class="modal hidden" id="lightbox"><img alt="댓글 캡처 크게 보기"></div>
+
+<script src="js/qrcode.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 저장소 (안전하게) ---------- */
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mem[k] = v; if (e && e.name === 'QuotaExceededError') throw e; } },
+  del(k) { try { localStorage.removeItem(k); } catch {} delete mem[k]; },
+};
+
+/* ---------- 유튜브 주소 ---------- */
+function parseYouTube(raw) {
+  if (!raw) return null;
+  let s = String(raw).trim();
+  const found = s.match(/https?:\/\/\S+/); if (found) s = found[0];
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  let u; try { u = new URL(s); } catch { return null; }
+  const host = u.hostname.replace(/^(www\.|m\.|music\.)/, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else { const m = u.pathname.match(/^\/(shorts|live|embed|v)\/([^/?#]+)/); if (m) id = m[2]; }
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/* ---------- API (서버판 / 체험판) ---------- */
+const api = {
+  mode: 'server', pin: '',
+  async init() {
+    try {
+      const r = await fetch('api/ping', { cache: 'no-store' });
+      const j = await r.json(); if (!j.ok) throw 0;
+    } catch { this.mode = 'demo'; demo.seed(); $('#demo').classList.remove('hidden'); }
+  },
+  async req(method, path, body, extra = {}) {
+    if (this.mode === 'demo') return demo.handle(method, path, body, extra);
+    const headers = { 'content-type': 'application/json' };
+    if (this.pin) headers['x-teacher-pin'] = this.pin;
+    const r = await fetch('api/' + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({ error: '서버 응답을 읽을 수 없어요.' }));
+    if (!r.ok) throw new Error(j.error || '오류가 났어요.');
+    return j;
+  },
+  img(p, size) { return this.mode === 'demo' ? demo.img(p.id, size) : `api/img/${encodeURIComponent(p.id)}${size === 'thumb' ? '?size=thumb' : ''}`; },
+};
+
+/* 체험판: 이 기기에만 저장 */
+const demo = {
+  K: 'sunple_demo_v2',
+  db: null,
+  load() { this.db = store.get(this.K, null); },
+  save() { try { store.set(this.K, this.db); } catch { throw new Error('체험판 저장 공간이 꽉 찼어요. 오래된 글을 지워 주세요.'); } },
+  seed() {
+    this.load(); if (this.db) return;
+    const names = ['김민서','박지훈','이서연','최도윤','정하윤','강시우','조지아','윤서준','장예린','임주원','한지호','오수아','서은우','신하린','권도현','황채원','안시윤','송유준','류다인','홍건우'];
+    this.db = {
+      classes: { GH0404: { code:'GH0404', name:'사랑가득반', goal:100, roster: names.map((n,i)=>({num:i+1,name:n})), avatars:{}, pin:'0000' } },
+      posts: [], images: {},
+    };
+    const samples = [
+      [3,'안녕하세요! 저는 초등학생이에요. 종이접기 영상 보고 동생이랑 같이 따라 했어요. 앞으로도 좋은 영상 부탁드려요 😊','영상 보면서 동생이랑 종이접기 했어요!', 4, 2],
+      [7,'과학 실험 영상 너무 재밌어요! 설명이 쉬워서 이해가 잘 됐어요. 건강하세요~','어려운 과학을 쉽게 알려 주셔서 감사하다고 썼어요', 6, 1],
+      [12,'늘 웃음 주셔서 감사합니다. 힘든 날에도 영상 보면 기분이 좋아져요! 응원할게요 ❤','', 2, 0],
+    ];
+    samples.unshift([0,'안녕하세요! 종이접기 영상 덕분에 우리 반 친구들이 학 접기를 배웠어요. 쉽고 친절하게 알려 주셔서 정말 고맙습니다 😊','이렇게 영상에서 고마웠던 점을 구체적으로 써 보세요!', 0, 0]);
+    samples.forEach(([num, cmt, note, h, f], i) => {
+      const id = 'demo' + i; const nm = num ? names[num - 1] : '선생님';
+      const im = this.fakeShot(cmt);
+      this.db.images[id] = { full: im, thumb: im };
+      this.db.posts.push({ id, code:'GH0404', num, name:nm, url:'https://www.youtube.com/', vid:'', title:'(예시) 유튜브 영상', note, hearts:h, fam:f, created: Date.now() - (i+1) * 3600e3 * 5 });
+    });
+    this.save();
+  },
+  fakeShot(text) {
+    const c = document.createElement('canvas'); c.width = 480; c.height = 300; const g = c.getContext('2d');
+    g.fillStyle = '#0f0f0f'; g.fillRect(0,0,480,300);
+    g.fillStyle = '#fff'; g.font = 'bold 20px sans-serif'; g.fillText('댓글', 18, 36);
+    g.fillStyle = '#3ea6ff'; g.beginPath(); g.arc(34, 78, 14, 0, 7); g.fill();
+    g.fillStyle = '#aaa'; g.font = '13px sans-serif'; g.fillText('@user-sunple · 방금 전', 58, 72);
+    g.fillStyle = '#f1f1f1'; g.font = '15px sans-serif';
+    let line = '', y = 98; for (const ch of text) { line += ch; if (g.measureText(line).width > 390) { g.fillText(line, 58, y); line=''; y += 22; } } g.fillText(line, 58, y);
+    g.fillStyle = '#aaa'; g.font = '14px sans-serif'; g.fillText('👍  👎   💬', 58, y + 34);
+    g.fillStyle = '#272727'; g.fillRect(14, 250, 452, 36); g.fillStyle = '#888'; g.fillText('댓글 추가...', 28, 273);
+    return c.toDataURL('image/jpeg', .8);
+  },
+  img(id, size) { const i = this.db.images[id]; return i ? (size === 'thumb' ? i.thumb : i.full) : ''; },
+  handle(method, path, body, extra) {
+    const db = this.db; const p = path.split('?')[0].split('/'); const qs = new URLSearchParams(path.split('?')[1] || '');
+    const fail = (m) => { throw new Error(m); };
+    const isT = (c) => !!c && api.pin && api.pin === c.pin;
+    const pubC = (c) => { const { pin, ...rest } = c; return structuredClone(rest); };
+    const addPost = (code, num, name, b) => {
+      const vid = parseYouTube(b.url) || fail('유튜브 영상 주소가 올바르지 않아요.');
+      (b.thumb || '').startsWith('data:image') || fail('댓글 캡처 사진을 올려 주세요.');
+      const id = Math.random().toString(36).slice(2, 12);
+      db.images[id] = { full: b.thumb, thumb: b.thumb }; // 체험판은 작은 사진만 저장
+      const post = { id, code, num, name, url: 'https://www.youtube.com/watch?v=' + vid, vid, title: '', note: b.note || '', hearts: 0, fam: 0, created: Date.now() };
+      db.posts.push(post);
+      try { this.save(); } catch (e) { db.posts.pop(); delete db.images[id]; throw e; }
+      return post;
+    };
+    const delPost = (i) => { delete db.images[db.posts[i].id]; db.posts.splice(i, 1); };
+    if (p[0] === 'classes' && method === 'POST') {
+      const name = (body.name || '').trim(); name || fail('학급 이름을 적어 주세요.');
+      (body.pin || '').length >= 4 || fail('선생님 비밀번호는 4자리 이상으로 정해 주세요.');
+      let code = (body.code || '').trim().toUpperCase();
+      if (code) { /^[A-Z0-9]{4,12}$/.test(code) || fail('학급 코드는 영어·숫자 4~12자로 정해 주세요.'); db.classes[code] && fail('이미 있는 학급 코드예요. 다른 코드로 정해 주세요.'); }
+      else do { code = 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0] + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0] + String(Math.random() * 10000 | 0).padStart(4, '0'); } while (db.classes[code]);
+      db.classes[code] = { code, name, goal: +body.goal || 100, roster: [], avatars: {}, pin: body.pin };
+      this.save(); return pubC(db.classes[code]);
+    }
+    if (p[0] === 'posts' && p[2] === 'heart') {
+      const post = db.posts.find(x => x.id === p[1]) || fail('글을 찾을 수 없어요.');
+      if (body.from === 'family') post.fam++; else post.hearts++;
+      this.save(); return { hearts: post.hearts, fam: post.fam };
+    }
+    if (p[0] === 'class') {
+      const code = (p[1] || '').toUpperCase(); const c = db.classes[code];
+      c || fail('학급 코드를 찾을 수 없어요.');
+      if (p.length === 2 && method === 'GET') return pubC(c);
+      if (p[2] === 'teacher') return isT(c) ? pubC(c) : fail('비밀번호가 맞지 않아요.' + (code === 'GH0404' ? ' (체험판: 0000)' : ''));
+      if (p.length === 2 && method === 'PUT') {
+        isT(c) || fail('선생님 비밀번호가 필요해요.');
+        c.name = body.name || c.name; c.goal = +body.goal || 100;
+        c.roster = body.roster.filter(s => s.num > 0 && s.name).sort((a, b) => a.num - b.num);
+        if (body.newPin) { body.newPin.length >= 4 || fail('새 비밀번호는 4자리 이상이에요.'); c.pin = body.newPin; }
+        this.save(); return pubC(c);
+      }
+      db.surveys = db.surveys || {};
+      if (p[2] === 'survey' && method === 'GET') return { done: !!db.surveys[`${code}:${qs.get('role')}:${qs.get('num')}`] };
+      if (p[2] === 'survey' && method === 'POST') {
+        const st = c.roster.find(s => s.num === +body.num) || fail('명단에 없는 번호예요.');
+        db.surveys[`${code}:${body.role}:${st.num}`] = { code, role: body.role, num: st.num, name: st.name, answers: body.answers, comment: (body.comment || '').trim(), created: Date.now() };
+        this.save(); return { ok: true };
+      }
+      if (p[2] === 'surveys') { isT(c) || fail('선생님 비밀번호가 필요해요.'); return Object.values(db.surveys).filter(r => r.code === code).sort((a, b) => a.role.localeCompare(b.role) || a.num - b.num); }
+      if (p[2] === 'avatar' && method === 'PUT') { c.avatars = c.avatars || {}; c.avatars[body.num] = body.av; this.save(); return { ok: true }; }
+      if (p[2] === 'example') {
+        isT(c) || fail('선생님 비밀번호가 필요해요.');
+        const old = db.posts.map((x, i) => x.code === code && x.num === 0 ? i : -1).filter(i => i >= 0).reverse();
+        let made = null;
+        if (method === 'PUT') made = addPost(code, 0, '선생님', body);
+        old.forEach(delPost); this.save(); return made || { ok: true };
+      }
+      if (p[2] === 'posts') {
+        if (p.length === 3 && method === 'GET') {
+          const num = qs.get('num');
+          return db.posts.filter(x => x.code === code && (num == null || x.num === +num)).sort((a, b) => b.created - a.created).map(x => ({ ...x }));
+        }
+        if (p.length === 3 && method === 'POST') {
+          const st = c.roster.find(s => s.num === +body.num) || fail('명단에 없는 번호예요.');
+          return addPost(code, st.num, st.name, body);
+        }
+        if (p.length === 4 && method === 'DELETE') {
+          const i = db.posts.findIndex(x => x.id === p[3]); if (i < 0) fail('글을 찾을 수 없어요.');
+          if (!isT(c) && (db.posts[i].num === 0 || db.posts[i].num !== +qs.get('num'))) fail('내 글만 지울 수 있어요.');
+          delPost(i); this.save(); return { ok: true };
+        }
+      }
+    }
+    fail('없는 주소예요.');
+  },
+};
+
+/* ---------- 유틸 ---------- */
+const AV = ['avatar_01','avatar_02','avatar_03','avatar_04','avatar_05','avatar_06'];
+const AV_ALL = [...AV,'cheer_boy','cheer_girl','teacher','sleeping_cat','happy_laptop','heart_bubble'];
+const avFile = (k) => k === 'happy_laptop' ? 'img/happy_laptop.webp' : `img/c_${k}.webp`;
+let AVMAP = {};
+const DEFAULT_GUIDE = `안녕하세요.
+국어 수업 시간에 선플 달기 운동을 하고 있는 ○○초등학교 ○학년 학생입니다. 영상 재미있게 보고 있습니다.
+(유튜버, 콘텐츠에 대한 감상, 응원, 칭찬, 하고 싶은 말 등 2줄 이상)
+응원합니다. 감사합니다.`;
+const guideText = () => (S.cls && S.cls.guide && S.cls.guide.trim()) || DEFAULT_GUIDE;
+function guideHtml(withBtn = true) {
+  const t = guideText();
+  const body = esc(t).replace(/\n?[ \t]*\(([^)]*)\)[ \t]*\n?/g, '<span class="mine">✍️ $1</span>');
+  return `<h3><img src="img/heart_chat.webp" alt="">이렇게 댓글을 남겨요 ${withBtn ? '<button class="pbtn sm purple" data-copyg type="button">📋 댓글 틀 복사</button>' : ''}</h3>
+  <div class="gbody">
+    <div class="ytc"><div class="dot">🙂</div><div><div class="id">@나의계정 · 방금 전</div><div class="txt">${body}</div></div></div>
+    <div class="tips">
+      <div class="tt">✍️ 노란 칸에 쓸 말, 이렇게 시작해 봐요</div>
+      <ul><li>영상 덕분에 <b>○○</b>을/를 알게 되었어요.</li><li><b>○○</b> 장면이 정말 재미있었어요.</li><li><b>○○</b>하는 모습이 멋져요. 본받고 싶어요.</li><li>앞으로도 <b>○○</b> 영상 기대할게요!</li></ul>
+      <div class="tt">🤙 선플 약속</div>
+      <ul><li>바르고 고운 말로 <b>2줄 이상</b> 써요.</li><li>전화번호·주소 같은 <b>개인 정보는 쓰지 않아요.</b></li><li>나쁜 댓글에는 답하지 않아요.</li></ul>
+    </div>
+  </div>`;
+}
+function bindGuide(box) {
+  box.innerHTML = guideHtml();
+  const b = $('[data-copyg]', box);
+  if (b) b.onclick = async () => {
+    const t = guideText().replace(/\s*\([^)]*\)\s*/g, '\n\n');
+    if (await copyText(t)) toast('복사했어요! 유튜브 댓글 칸에 붙여 넣고, 빈 줄에 내 생각을 2줄 이상 써요.');
+  };
+}
+const avKey = (num) => AV_ALL.includes(AVMAP[num]) ? AVMAP[num] : AV[(Math.max(1, num) - 1) % AV.length];
+const avatar = (num) => num === 0 ? 'img/c_teacher.webp' : avFile(avKey(num));
+function ago(t) {
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return '방금 전'; if (s < 3600) return Math.floor(s / 60) + '분 전';
+  if (s < 86400) return Math.floor(s / 3600) + '시간 전'; if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+  const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+function ask(msg, okLabel = '네', cls = 'pink') {
+  return new Promise(res => {
+    const m = modal(`<h3 style="font-size:20px">${msg}</h3><div class="acts" style="margin-top:14px"><button class="pbtn" data-no>아니요</button><button class="pbtn ${cls}" data-yes>${okLabel}</button></div>`);
+    const done = v => { m.remove(); res(v); };
+    $('[data-yes]', m).onclick = () => done(true); $('[data-no]', m).onclick = () => done(false);
+    m.addEventListener('click', e => { if (e.target === m) done(false); });
+    setTimeout(() => $('[data-yes]', m).focus(), 30);
+  });
+}
+function modal(html, cls = '') {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box panel ${cls}">${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); });
+  document.body.appendChild(m); return m;
+}
+const show = (id) => { ['login','app','family','teacher'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); $('#bg').className = id === 'login' ? 'login' : 'home'; window.scrollTo(0, 0); };
+function familyUrl(code, num) { return location.origin + location.pathname + `#/family/${encodeURIComponent(code)}/${num}`; }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok; }
+}
+async function shareFamily(code, num, name) {
+  const url = familyUrl(code, num);
+  const text = `${name}의 선플 기록이에요! 유튜브에 남긴 따뜻한 댓글을 보고 응원해 주세요 💜`;
+  if (navigator.share) { try { await navigator.share({ title: '선플 달기 운동', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  if (await copyText(text + '\n' + url)) toast('링크를 복사했어요! 카톡이나 문자에 붙여 넣어 보내요.');
+}
+
+/* ---------- 상태 ---------- */
+const S = { cls: null, me: null, posts: [], filter: 'all', liked: new Set(store.get('sunple_liked', [])) };
+const saveLiked = () => store.set('sunple_liked', [...S.liked]);
+
+/* ---------- 카드 ---------- */
+function card(p, opt = {}) {
+  if (S.me && S.me.role === 'parent' && !opt.teacher && !$('#app').classList.contains('hidden')) opt = { ...opt, family: true, parentView: true };
+  const el = document.createElement('article'); el.className = 'card';
+  const ytThumb = p.vid ? `<img src="https://i.ytimg.com/vi/${esc(p.vid)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : '';
+  const likeKey = (opt.family ? 'f:' : 'h:') + p.id;
+  const liked = S.liked.has(likeKey);
+  const mine = S.me && !opt.family && S.me.num === p.num && S.me.code === p.code;
+  if (p.num === 0) {
+    el.className = 'card ex';
+    el.innerHTML = `
+    <button class="shot" aria-label="예시 캡처 크게 보기"><img src="${api.img(p, 'thumb')}" alt="선생님 예시 댓글 캡처" loading="lazy"></button>
+    <div class="exr">
+      <div class="ch"><img class="av" src="img/c_teacher.webp" alt=""><div><div class="who">선생님 예시 <span class="pin">📌 고정</span></div><div class="when">이렇게 올려 보세요!</div></div>
+        ${opt.teacher ? `<button class="del" title="지우기" aria-label="지우기"><img src="img/trash.webp" alt=""></button>` : ''}</div>
+      <a class="yt" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="th">${ytThumb}</span><span><span class="tt">${esc(p.title || '유튜브 영상')}</span><span class="go">▶ 영상 보러 가기</span></span></a>
+      ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+      <div class="cf"><span class="famc" style="background:#FFF3C4;border-color:#F0CF7A;color:#8A5A00">① 댓글 캡처 + ② 영상 링크</span></div>
+    </div>`;
+    $('.shot', el).onclick = () => { const lb = $('#lightbox'); $('img', lb).src = api.img(p, 'full'); lb.classList.remove('hidden'); };
+    const d = $('.del', el); if (d) d.onclick = () => opt.onDelete && opt.onDelete();
+    return el;
+  }
+  el.innerHTML = `
+    <div class="ch">
+      <img class="av" src="${avatar(p.num)}" alt="">
+      <div><div class="who">${esc(p.num)}번 ${esc(p.name)}</div><div class="when">${ago(p.created)}</div></div>
+      ${mine || opt.teacher ? `<button class="del" title="지우기" aria-label="지우기"><img src="img/trash.webp" alt=""></button>` : ''}
+    </div>
+    <button class="shot" aria-label="댓글 캡처 크게 보기"><img src="${api.img(p, 'thumb')}" alt="${esc(p.name)}의 댓글 캡처" loading="lazy"></button>
+    <a class="yt" href="${esc(p.url)}" target="_blank" rel="noopener">
+      <span class="th">${ytThumb}</span>
+      <span><span class="tt">${esc(p.title || '유튜브 영상')}</span><span class="go">▶ 영상 보러 가기</span></span>
+    </a>
+    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+    <div class="cf">
+      ${opt.family
+        ? `<button class="heart fam-btn ${liked ? 'on' : ''}" data-h>💜 가족 응원 <span>${p.fam}</span></button><span class="famc" style="background:#FFE0EF;color:var(--pink-d);border-color:#F5B5D3">💗 친구 하트 ${p.hearts}</span>`
+        : `<button class="heart ${liked ? 'on' : ''}" data-h ${mine ? 'disabled title="내 글에는 누를 수 없어요"' : ''}><img src="img/heart.webp" alt="">친구 하트 <span>${p.hearts}</span></button><span class="famc">🏠 가족 응원 ${p.fam}</span>`}
+    </div>`;
+  $('.shot', el).onclick = () => { const lb = $('#lightbox'); $('img', lb).src = api.img(p, 'full'); lb.classList.remove('hidden'); };
+  const hb = $('[data-h]', el);
+  hb.onclick = async () => {
+    if (S.liked.has(likeKey)) { toast(opt.family ? '이미 응원을 보냈어요 💜' : '이미 하트를 눌렀어요 💗'); return; }
+    try {
+      const r = await api.req('POST', `posts/${p.id}/heart`, { from: opt.family ? 'family' : 'friend' });
+      p.hearts = r.hearts; p.fam = r.fam; S.liked.add(likeKey); saveLiked();
+      hb.classList.add('on', 'bump'); $('span', hb).textContent = opt.family ? p.fam : p.hearts;
+      if (opt.family) { toast('응원을 보냈어요! 아이가 무척 기뻐할 거예요 💜'); if (opt.parentView) { updateStats(); if (p.num === S.me.num) setTimeout(() => maybeSurvey('parent'), 1200); } } else updateStats();
+    } catch (e) { toast(e.message); }
+  };
+  const del = $('.del', el);
+  if (del) del.onclick = async () => {
+    if (!await ask('이 선플을 지울까요?', '지우기')) return;
+    try {
+      await api.req('DELETE', `class/${p.code}/posts/${p.id}?num=${S.me ? S.me.num : 0}`);
+      toast('지웠어요.'); opt.onDelete ? opt.onDelete() : refresh();
+    } catch (e) { toast(e.message); }
+  };
+  return el;
+}
+$('#lightbox').onclick = () => $('#lightbox').classList.add('hidden');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lightbox').classList.add('hidden'); $$('.modal:not(#lightbox)').forEach(m => m.remove()); } });
+
+function fillWall(box, list, opt = {}, emptyHtml) {
+  box.innerHTML = '';
+  if (!list.length) { box.style.columns = 'auto'; box.innerHTML = emptyHtml; return; }
+  box.style.columns = ''; list.forEach(p => box.appendChild(card(p, opt)));
+}
+
+/* ---------- 입장 ---------- */
+async function enterCode(code) {
+  code = code.trim().toUpperCase();
+  if (!code) { $('#codeMsg').textContent = '학급 코드를 입력해 주세요.'; return; }
+  $('#codeMsg').textContent = '확인하는 중…';
+  try {
+    S.cls = await api.req('GET', 'class/' + encodeURIComponent(code)); AVMAP = S.cls.avatars || {};
+    $('#codeMsg').textContent = '';
+    showRole();
+  } catch (e) { $('#codeMsg').textContent = e.message; }
+}
+let ROLE = 'student';
+function loginStep(id) { ['stepCode', 'stepRole', 'stepName'].forEach(x => $('#' + x).classList.toggle('hidden', x !== id)); }
+function showRole() { $('#roleCls').textContent = S.cls.name; loginStep('stepRole'); }
+$$('#stepRole .role').forEach(b => b.onclick = () => { ROLE = b.dataset.role; showRoster(); });
+$('#stepRole [data-back]').onclick = () => loginStep('stepCode');
+function showRoster() {
+  loginStep('stepName');
+  const par = ROLE === 'parent';
+  $('#rosterTitle').innerHTML = par ? '<img src="img/c_heart_bubble.webp" alt="">우리 아이 이름을 골라 주세요' : '<img src="img/c_avatar_01.webp" alt="">내 번호와 이름을 골라요';
+  const box = $('#roster'); box.innerHTML = '';
+  if (!S.cls.roster.length) { box.innerHTML = `<div class="empty" style="grid-column:1/-1">아직 명단이 없어요.<br>선생님이 <b>선생님 관리실</b>에서 명단을 넣어 주세요.</div>`; return; }
+  S.cls.roster.forEach(s => {
+    const b = document.createElement('button'); b.className = 'stu'; b.type = 'button';
+    b.innerHTML = `<b>${s.num}번</b><img src="${avatar(s.num)}" alt=""><span>${esc(s.name)}</span>`;
+    b.onclick = async () => { if (await ask(`<img src="${avatar(s.num)}" alt="" style="height:80px;display:block;margin:0 auto 8px">${s.num}번 ${esc(s.name)} ${par ? '학생의 학부모님이 맞나요?' : '친구가 맞나요?'}`, '맞아요!')) login(s, ROLE); };
+    box.appendChild(b);
+  });
+}
+function login(s, role = 'student') {
+  S.me = { code: S.cls.code, num: s.num, name: s.name, role };
+  store.set('sunple_session', S.me);
+  startApp();
+}
+$('#codeForm').onsubmit = (e) => { e.preventDefault(); enterCode($('#codeIn').value); };
+$('#backCode').onclick = () => loginStep('stepRole');
+$('#logout').onclick = async () => { if (!await ask('나갈까요?', '나가기')) return; store.del('sunple_session'); S.me = null; location.hash = ''; goLogin(); };
+function goLogin() { document.body.classList.remove('parent'); show('login'); loginStep('stepCode'); $('#codeIn').value = ''; setTimeout(() => $('#codeIn').focus(), 50); }
+
+/* ---------- 앱 ---------- */
+function pickAvatar(first) {
+  let cur = avKey(S.me.num);
+  const m = modal(`<h3>${first ? '나를 나타낼 캐릭터를 골라요!' : '내 캐릭터 바꾸기'}</h3>
+    <p style="margin-bottom:6px">선플 벽과 순위에서 친구들에게 이 캐릭터로 보여요.<br>언제든 <b>설정</b>에서 다시 바꿀 수 있어요.</p>
+    <div class="avgrid">${AV_ALL.map(k => `<button class="avopt ${k === cur ? 'on' : ''}" data-k="${k}" type="button" aria-label="캐릭터 ${k}"><img src="${avFile(k)}" alt=""></button>`).join('')}</div>
+    <div class="acts"><button class="pbtn pink" data-ok type="button">이 캐릭터로 할래요</button></div>`, 'wide');
+  $$('.avopt', m).forEach(b => b.onclick = () => { cur = b.dataset.k; $$('.avopt', m).forEach(x => x.classList.toggle('on', x === b)); });
+  $('[data-ok]', m).onclick = async () => {
+    try {
+      await api.req('PUT', `class/${encodeURIComponent(S.me.code)}/avatar`, { num: S.me.num, av: cur });
+      AVMAP[S.me.num] = cur; m.remove(); toast('캐릭터를 바꿨어요!'); refresh();
+    } catch (e) { toast(e.message); }
+  };
+}
+$('#meChip').onclick = $('#settingsBtn').onclick = $('#avBtn').onclick = () => { if (S.me && S.me.role !== 'parent') pickAvatar(false); };
+
+async function startApp() {
+  show('app');
+  $('#clsName').textContent = S.cls.name;
+  const par = S.me.role === 'parent';
+  document.body.classList.toggle('parent', par);
+  $('#meName').innerHTML = par ? `${esc(S.me.name)} <span class="pbadge">학부모</span>` : `${S.me.num}번 ${esc(S.me.name)}`;
+  $('#meAv').src = $('#pAv').src = avatar(S.me.num);
+  $('#pName').textContent = `${S.me.num}번 ${S.me.name}`;
+  $$('[data-code-show]').forEach(e => e.textContent = S.me.code);
+  $$('[data-me-name]').forEach(e => e.textContent = `${S.me.num}번 ${S.me.name}`);
+  setTab(store.get('sunple_tab', 'wall'));
+  await refresh();
+  if (!par && !AVMAP[S.me.num]) pickAvatar(true);
+  else if (!par && S.posts.some(p => p.num === S.me.num)) setTimeout(() => maybeSurvey('student'), 800);
+}
+function setTab(t) {
+  if (S.me && S.me.role === 'parent' && t === 'upload') t = 'wall';
+  store.set('sunple_tab', t);
+  $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  ['wall','upload','mine','rank'].forEach(v => $('#v-' + v).classList.toggle('hidden', v !== t));
+}
+$$('.tab').forEach(b => b.onclick = () => { setTab(b.dataset.tab); if (b.dataset.tab !== 'upload') refresh(); });
+
+async function refresh() {
+  try {
+    const [cls, posts] = await Promise.all([api.req('GET', 'class/' + encodeURIComponent(S.me.code)), api.req('GET', `class/${encodeURIComponent(S.me.code)}/posts`)]);
+    S.cls = cls; AVMAP = cls.avatars || {}; S.example = posts.find(p => p.num === 0) || null; S.posts = posts.filter(p => p.num !== 0); $('#meAv').src = $('#pAv').src = avatar(S.me.num);
+  }
+  catch (e) { toast(e.message); return; }
+  renderWall(); renderMine(); renderRank(); updateStats();
+  bindGuide($('#guideUp'));
+  ['#exWall', '#exUp'].forEach(id => { const b = $(id); b.innerHTML = ''; if (S.example) b.appendChild(card(S.example)); });
+}
+$('#guideBtn').onclick = () => {
+  const m = modal('<div class="guide" style="margin:0;box-shadow:none;border:none;padding:0;text-align:left"></div><div class="acts" style="margin-top:14px"><button class="pbtn pink" data-close>알겠어요!</button></div>', 'wide');
+  m.querySelector('.box').style.width = 'min(860px,100%)'; bindGuide($('.guide', m));
+};
+function updateStats() {
+  const P = S.posts;
+  const hearts = P.reduce((a, p) => a + p.hearts, 0), fam = P.reduce((a, p) => a + p.fam, 0);
+  $('#sPosts').textContent = P.length; $('#sHearts').textContent = hearts; $('#sFam').textContent = fam;
+  $('#gNow').textContent = P.length; $('#gMax').textContent = S.cls.goal;
+  $('#gBar').style.width = Math.min(100, P.length / S.cls.goal * 100) + '%';
+  const mine = P.filter(p => p.num === S.me.num);
+  $('#pPosts').textContent = mine.length;
+  $('#pHearts').textContent = mine.reduce((a, p) => a + p.hearts, 0);
+  $('#pFam').textContent = mine.reduce((a, p) => a + p.fam, 0);
+}
+function renderWall() {
+  let list = S.posts.slice();
+  if (S.filter === 'me') list = list.filter(p => p.num === S.me.num);
+  if (S.filter === 'hot') list.sort((a, b) => (b.hearts + b.fam) - (a.hearts + a.fam) || b.created - a.created);
+  fillWall($('#wall'), list, {}, `<div class="empty"><img src="img/c_sleeping_cat.webp" alt="">아직 선플 벽이 비어 있어요.<br><b>첫 번째 선플</b>의 주인공이 되어 볼까요?<br><br><button class="pbtn pink" onclick="document.querySelector('[data-tab=upload]').click()">✏️ 선플 올리러 가기</button></div>`);
+}
+$$('#wallFilter .fchip').forEach(b => b.onclick = () => { $$('#wallFilter .fchip').forEach(x => x.classList.toggle('on', x === b)); S.filter = b.dataset.f; renderWall(); });
+function renderMine() {
+  fillWall($('#mineWall'), S.posts.filter(p => p.num === S.me.num), {}, `<div class="empty"><img src="img/c_like_bubble.webp" alt="">아직 올린 선플이 없어요.<br>유튜브에 따뜻한 댓글을 남기고 인증해 보세요!</div>`);
+}
+function renderRank() {
+  const by = new Map(S.cls.roster.map(s => [s.num, { ...s, n: 0, h: 0 }]));
+  S.posts.forEach(p => { const r = by.get(p.num) || by.set(p.num, { num: p.num, name: p.name, n: 0, h: 0 }).get(p.num); r.n++; r.h += p.hearts + p.fam; });
+  const list = [...by.values()].sort((a, b) => b.n - a.n || b.h - a.h || a.num - b.num);
+  const top = list.filter(r => r.n > 0).slice(0, 3);
+  const order = [1, 0, 2].filter(i => top[i]);
+  const medal = ['medal_gold', 'medal_silver', 'medal_bronze'];
+  $('#podium').innerHTML = top.length ? order.map(i => `
+    <div class="pod p${i + 1}"><img class="av" src="${avatar(top[i].num)}" alt=""><div class="nm">${esc(top[i].name)}</div>
+    <div class="blk"><img src="img/${medal[i]}.webp" alt="${i + 1}등"><b>${top[i].n}개</b></div></div>`).join('')
+    : `<div class="empty"><img src="img/trophy.webp" alt="" style="height:80px">첫 선플을 올리면 선플왕 자리에 올라요!</div>`;
+  let rank = 0, prev = null;
+  $('#rankTbl').innerHTML = list.map((r, i) => {
+    const key = r.n + ':' + r.h; if (key !== prev) { rank = i + 1; prev = key; }
+    return `<tr class="${r.num === S.me.num ? 'meR' : ''}"><td>${r.n ? rank + '위' : '-'}</td>
+      <td><div class="nmcell"><img src="${avatar(r.num)}" alt="">${r.num}번 ${esc(r.name)}</div></td>
+      <td>${r.n ? `<b>선플 ${r.n}개</b> · 💗 ${r.h}` : '<span class="tag0">도전해 봐요!</span>'}</td></tr>`;
+  }).join('');
+}
+
+/* ---------- 올리기 ---------- */
+const U = { full: null, thumb: null };
+function loadImage(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); ok(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error('사진을 열 수 없어요. 다른 사진으로 해 볼까요?')); };
+    im.src = url;
+  });
+}
+function shrink(im, max, q) {
+  const r = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+  let out = c.toDataURL('image/jpeg', q);
+  while (out.length > (max > 1000 ? 1_400_000 : 260_000) && q > 0.4) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+  return out;
+}
+async function takeFile(file) {
+  if (!file || !/^image\//.test(file.type)) { toast('사진 파일만 올릴 수 있어요.'); return; }
+  try {
+    const im = await loadImage(file);
+    U.full = shrink(im, 1400, 0.82); U.thumb = shrink(im, 560, 0.75);
+    $('#dropInner').innerHTML = `<img class="pv" src="${U.thumb}" alt="올릴 사진 미리 보기"><div class="small" style="margin-top:6px">✅ 사진 준비 완료 · 다시 누르면 바꿀 수 있어요</div>`;
+  } catch (e) { toast(e.message); }
+}
+const drop = $('#drop');
+$('#file').onchange = (e) => takeFile(e.target.files[0]);
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
+document.addEventListener('paste', e => {
+  if ($('#v-upload').classList.contains('hidden') || $('#app').classList.contains('hidden')) return;
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) { e.preventDefault(); takeFile(item.getAsFile()); toast('캡처 사진을 붙여 넣었어요!'); }
+});
+
+function checkYt() {
+  const v = $('#ytIn').value.trim(); const id = parseYouTube(v); const pv = $('#ytPv'), msg = $('#ytMsg');
+  if (!v) { pv.classList.remove('show'); msg.innerHTML = ''; return null; }
+  if (!id) { pv.classList.remove('show'); msg.innerHTML = '<div class="bad">유튜브 영상 주소가 아닌 것 같아요. 다시 복사해 볼까요?</div>'; return null; }
+  msg.innerHTML = '<div class="ok">✅ 유튜브 영상 주소 확인!</div>';
+  pv.innerHTML = `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" onerror="this.remove()"></span><span><span class="tt">이 영상이 맞나요?</span><span class="go">▶ 눌러서 확인하기</span></span></a>`;
+  pv.classList.add('show'); return id;
+}
+$('#ytIn').addEventListener('input', checkYt);
+$('#pasteBtn').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); $('#ytIn').value = t.trim(); checkYt(); }
+  catch { $('#ytIn').focus(); toast('입력칸을 길게 누르거나 Ctrl+V로 붙여 넣어 주세요.'); }
+};
+$('#submitBtn').onclick = async () => {
+  if (!U.full) { toast('① 댓글 캡처 사진을 올려 주세요.'); return; }
+  if (!checkYt()) { toast('② 유튜브 영상 링크를 붙여 넣어 주세요.'); $('#ytIn').focus(); return; }
+  const btn = $('#submitBtn'); btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> 올리는 중…';
+  try {
+    await api.req('POST', `class/${encodeURIComponent(S.me.code)}/posts`, { num: S.me.num, url: $('#ytIn').value.trim(), note: $('#noteIn').value.trim(), img: U.full, thumb: U.thumb });
+    U.full = U.thumb = null; $('#ytIn').value = ''; $('#noteIn').value = ''; checkYt();
+    $('#dropInner').innerHTML = `<img class="ic" src="img/upload.webp" alt=""><div class="big">사진 고르기</div><div class="small">눌러서 고르거나, 끌어다 놓거나,<br>캡처 후 <b>Ctrl+V</b>로 붙여 넣어요</div>`;
+    $('#file').value = '';
+    await refresh();
+    const m = modal(`<img class="cel" src="img/c_cheer_girl.webp" alt=""><h3>선플 인증 완료! 🎉</h3>
+      <p>우리 반 선플 벽에 올라갔어요.<br>집에서 <b>가족과 함께</b> 보면 💜 응원을 받을 수 있어요!</p>
+      <div class="acts"><button class="pbtn gold" data-share><img src="img/megaphone.webp" alt="">가족 초대 문자 복사</button>
+      <button class="pbtn pink" data-wall data-close>선플 벽 보러 가기</button></div>`);
+    $('[data-share]', m).onclick = () => $('#inviteBtn').click();
+    $('[data-wall]', m).addEventListener('click', () => { setTab('wall'); });
+    const wait = setInterval(() => { if (!m.isConnected) { clearInterval(wait); setTimeout(() => maybeSurvey('student'), 300); } }, 300);
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.innerHTML = old; }
+};
+
+/* ---------- 가족 공유 ---------- */
+const joinUrl0 = (code) => location.origin + location.pathname + '#/join/' + encodeURIComponent(code);
+$('#inviteBtn').onclick = async () => {
+  const t = `우리 반 선플 달기 운동에 놀러 오세요! 💜\n제가 유튜브에 남긴 따뜻한 댓글을 볼 수 있어요.\n\n주소: ${joinUrl0(S.me.code)}\n학급 코드: ${S.me.code}\n[학부모로 입장] → '${S.me.num}번 ${S.me.name}'을(를) 골라 주세요.`;
+  if (await copyText(t)) toast('복사했어요! 카톡이나 문자에 붙여 넣어 가족에게 보내요.');
+};
+
+async function openFamily(code, num) {
+  show('family');
+  try {
+    const cls = await api.req('GET', 'class/' + encodeURIComponent(code)); AVMAP = cls.avatars || {};
+    const st = cls.roster.find(s => s.num === num);
+    const nm = st ? st.name : num + '번';
+    document.title = `${nm}의 선플 기록 · 선플 달기 운동`;
+    $('#fAv').src = avatar(num);
+    $('#fTitle').textContent = `💌 ${nm} 친구의 선플 기록`;
+    $('#fDesc').innerHTML = `${esc(cls.name)} 친구들이 함께하는 <b>선플 달기 운동</b>이에요.<br>유튜브 영상에 남긴 따뜻한 댓글을 모아 두었어요. 카드 아래 <b>💜 가족 응원</b>으로 칭찬해 주세요!`;
+    const list = await api.req('GET', `class/${encodeURIComponent(code)}/posts?num=${num}`);
+    const upd = () => {
+      $('#fPosts').textContent = list.length;
+      $('#fHearts').textContent = list.reduce((a, p) => a + p.hearts, 0);
+      $('#fFam').textContent = list.reduce((a, p) => a + p.fam, 0);
+    };
+    upd();
+    fillWall($('#famWall'), list, { family: true }, `<div class="empty"><img src="img/c_sleeping_cat.webp" alt="">아직 올린 선플이 없어요.<br>곧 따뜻한 댓글로 채워질 거예요!</div>`);
+    $('#famWall').addEventListener('click', () => setTimeout(upd, 400));
+  } catch (e) {
+    $('#famWall').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+/* ---------- 만족도 조사 ---------- */
+const SURVEY = {
+  student: { title: '선플 달기 활동 만족도 조사', hi: '선플을 올려 줘서 고마워요! 활동이 어땠는지 알려 주세요.', who: '학생',
+    qs: ['선플 달기 활동이 재미있었나요?', '따뜻한 댓글을 쓰는 방법을 알게 되었나요?', '선플을 달고 나서 마음이 뿌듯하고 기분이 좋았나요?', '앞으로도 인터넷에서 선플을 달고 싶나요?', '이 사이트(선플 올리기, 선플 벽)는 쓰기 편했나요?'],
+    cm: '한 줄 소감 (선택)', ph: '예) 유튜버님이 내 댓글에 하트를 눌러 줘서 신기했어요!' },
+  parent: { title: '학부모 만족도 조사', hi: '자녀의 선플을 응원해 주셔서 감사합니다. 잠시 의견을 들려주세요.', who: '학부모',
+    qs: ['자녀의 선플을 보고 대견하거나 기쁘셨나요?', '선플 달기 활동이 자녀의 바른 인터넷 사용에 도움이 된다고 생각하시나요?', '가정에서 자녀와 인터넷 댓글 문화에 대해 이야기 나누는 계기가 되었나요?', '학부모 화면(선플 보기, 가족 응원)은 이용하기 편리했나요?', '이 활동을 다른 학급·학년에도 추천하시겠어요?'],
+    cm: '선생님께 하고 싶은 말 (선택)', ph: '예) 아이가 집에서도 댓글을 고운 말로 쓰려고 해요.' },
+};
+const FACES = [['😢', '전혀 아니에요'], ['🙁', '아니에요'], ['😐', '보통'], ['🙂', '그래요'], ['😍', '매우 그래요']];
+const svKey = (role) => `sunple_sv_${S.me.code}_${role}_${S.me.num}`;
+let svOpen = false; const svSkipped = {};
+async function maybeSurvey(role) {
+  if (!S.me || svOpen || svSkipped[role] || store.get(svKey(role), false)) return;
+  try { const r = await api.req('GET', `class/${encodeURIComponent(S.me.code)}/survey?role=${role}&num=${S.me.num}`); if (r.done) { store.set(svKey(role), true); return; } } catch { return; }
+  if (svOpen) return; svOpen = true;
+  const C = SURVEY[role]; const ans = Array(C.qs.length).fill(0);
+  const m = modal(`<img class="cel" src="img/${role === 'parent' ? 'c_heart_bubble' : 'c_cheer_girl'}.webp" alt="" style="height:80px"><h3>${C.title}</h3><p>${C.hi}</p>
+    <div class="sv">${C.qs.map((q, i) => `<div class="q"><p>${i + 1}. ${q}</p><div class="sc" data-i="${i}">${FACES.map((f, v) => `<button type="button" data-v="${v + 1}"><span>${f[0]}</span>${f[1]}</button>`).join('')}</div></div>`).join('')}
+    <label style="font-weight:800;font-size:15px">${C.cm}</label><textarea data-cm maxlength="300" placeholder="${C.ph}"></textarea></div>
+    <div class="msg" data-m></div>
+    <div class="acts"><button class="pbtn" data-later type="button">나중에 할게요</button><button class="pbtn pink" data-send type="button">제출하기</button></div>`, 'wide');
+  const close = () => { svOpen = false; m.remove(); };
+  m.addEventListener('click', e => { if (e.target === m) { svSkipped[role] = true; close(); } });
+  $$('.sc', m).forEach(row => $$('button', row).forEach(b => b.onclick = () => { ans[+row.dataset.i] = +b.dataset.v; $$('button', row).forEach(x => x.classList.toggle('on', x === b)); }));
+  $('[data-later]', m).onclick = () => { svSkipped[role] = true; close(); };
+  $('[data-send]', m).onclick = async () => {
+    const miss = ans.findIndex(v => !v);
+    if (miss >= 0) { $('[data-m]', m).textContent = `${miss + 1}번 질문의 답을 골라 주세요.`; return; }
+    try {
+      await api.req('POST', `class/${encodeURIComponent(S.me.code)}/survey`, { role, num: S.me.num, answers: ans, comment: $('[data-cm]', m).value });
+      store.set(svKey(role), true); close();
+      modal(`<img class="cel" src="img/c_cheer_boy.webp" alt=""><h3>고맙습니다! 💜</h3><p>소중한 의견이 선생님께 전달되었어요.</p><div class="acts"><button class="pbtn pink" data-close>확인</button></div>`);
+    } catch (e) { $('[data-m]', m).textContent = e.message; }
+  };
+}
+/* 교사: 조사 결과 */
+let SVR = [], svRole = 'student';
+async function tSurveys() {
+  try { SVR = await api.req('GET', `class/${encodeURIComponent(T.code)}/surveys`); } catch { SVR = []; }
+  $$('#svTabs .fchip').forEach(b => { $('span', b).textContent = `(${SVR.filter(r => r.role === b.dataset.r).length})`; });
+  renderSv();
+}
+function renderSv() {
+  const C = SURVEY[svRole], list = SVR.filter(r => r.role === svRole), box = $('#svBox');
+  if (!list.length) { box.innerHTML = `<p class="hint">아직 ${C.who} 응답이 없어요.</p>`; return; }
+  box.innerHTML = C.qs.map((q, i) => { const avg = list.reduce((a, r) => a + (r.answers[i] || 0), 0) / list.length;
+    return `<div class="row"><span>${i + 1}. ${q}</span><div class="b"><i style="width:${avg / 5 * 100}%"></i></div><b>${avg.toFixed(1)}</b></div>`; }).join('')
+    + list.filter(r => r.comment).map(r => `<div class="cm"><b>${r.num}번 ${esc(r.name)}${svRole === 'parent' ? ' 학부모' : ''}</b> · ${esc(r.comment)}</div>`).join('');
+}
+$$('#svTabs .fchip').forEach(b => b.onclick = () => { $$('#svTabs .fchip').forEach(x => x.classList.toggle('on', x === b)); svRole = b.dataset.r; renderSv(); });
+$('#svCopy').onclick = async () => {
+  const C = SURVEY[svRole], list = SVR.filter(r => r.role === svRole);
+  if (!list.length) { toast('복사할 응답이 없어요.'); return; }
+  const head = ['번호', '이름', ...C.qs.map((q, i) => `${i + 1}. ${q}`), '의견', '응답 날짜'];
+  const rows = list.map(r => [r.num, r.name, ...C.qs.map((_, i) => r.answers[i] || ''), (r.comment || '').replace(/[\t\n]/g, ' '), new Date(r.created).toLocaleDateString('ko-KR')]);
+  if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n'))) toast(`${C.who} 응답 ${list.length}개를 복사했어요! 엑셀에 붙여 넣어 주세요.`);
+};
+
+/* ---------- 교사 ---------- */
+const T = { code: '', ex: { full: null, thumb: null } };
+$('#openTeacher').onclick = () => {
+  const m = modal(`<img class="cel" src="img/c_teacher.webp" alt=""><h3>선생님 관리실</h3>
+    <div class="ttabs"><button class="on" data-t="in" type="button">내 학급 관리</button><button data-t="new" type="button">새 학급 만들기</button></div>
+    <form class="tform" data-f="in">
+      <label>학급 코드</label><input data-code style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" value="${esc(($('#codeIn').value || '').toUpperCase())}">
+      <label>선생님 비밀번호</label><input type="password" data-pin autocomplete="current-password">
+      ${api.mode === 'demo' ? '<small>체험판: 학급 코드 GH0404 · 비밀번호 0000</small>' : ''}
+      <button class="pbtn pink" type="submit">들어가기</button>
+    </form>
+    <form class="tform hidden" data-f="new">
+      <label>학급 이름</label><input data-name maxlength="30" placeholder="예) 사랑가득반">
+      <label>원하는 학급 코드 <small>(비우면 자동으로 만들어요 · 영어·숫자 4~12자)</small></label><input data-code style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" placeholder="예) GH0404">
+      <label>선생님 비밀번호 <small>(4자리 이상 · 관리실에 들어올 때 써요)</small></label><input type="password" data-pin autocomplete="new-password">
+      <label>비밀번호 한 번 더</label><input type="password" data-pin2 autocomplete="new-password">
+      <button class="pbtn pink" type="submit">학급 만들기</button>
+    </form>
+    <div class="msg" data-m></div>`);
+  const forms = $$('[data-f]', m), msg = $('[data-m]', m);
+  $$('.ttabs button', m).forEach(b => b.onclick = () => {
+    $$('.ttabs button', m).forEach(x => x.classList.toggle('on', x === b));
+    forms.forEach(f => f.classList.toggle('hidden', f.dataset.f !== b.dataset.t)); msg.textContent = '';
+  });
+  const fin = forms[0], fnew = forms[1];
+  setTimeout(() => $(fin.querySelector('[data-code]').value ? '[data-f=in] [data-pin]' : '[data-f=in] [data-code]', m).focus(), 50);
+  fin.onsubmit = async (e) => {
+    e.preventDefault();
+    const code = $('[data-code]', fin).value.trim().toUpperCase(); api.pin = $('[data-pin]', fin).value.trim();
+    if (!code) { msg.textContent = '학급 코드를 입력해 주세요.'; return; }
+    try { await api.req('POST', `class/${encodeURIComponent(code)}/teacher`, {}); m.remove(); openTeacher(code); }
+    catch (err) { api.pin = ''; msg.textContent = err.message; }
+  };
+  fnew.onsubmit = async (e) => {
+    e.preventDefault();
+    const pin = $('[data-pin]', fnew).value.trim();
+    if (pin !== $('[data-pin2]', fnew).value.trim()) { msg.textContent = '비밀번호 두 개가 서로 달라요.'; return; }
+    try {
+      const c = await api.req('POST', 'classes', { name: $('[data-name]', fnew).value.trim(), code: $('[data-code]', fnew).value.trim(), pin });
+      api.pin = pin; m.remove();
+      const done = modal(`<img class="cel" src="img/c_cheer_girl.webp" alt=""><h3>학급을 만들었어요! 🎉</h3>
+        <p>우리 반 학급 코드는</p><p class="ttl" style="font-size:44px;letter-spacing:5px;color:var(--pink);margin:0 0 10px">${esc(c.code)}</p>
+        <p>이 코드와 <b>선생님 비밀번호</b>를 꼭 기억해 주세요.<br>이제 학생 명단을 넣어 볼까요?</p>
+        <div class="acts"><button class="pbtn pink" data-close>명단 넣으러 가기</button></div>`);
+      done.addEventListener('click', () => {}, { once: true });
+      openTeacher(c.code);
+    } catch (err) { msg.textContent = err.message; }
+  };
+};
+const joinUrl = (code) => location.origin + location.pathname + '#/join/' + encodeURIComponent(code);
+async function openTeacher(code) {
+  T.code = code; show('teacher');
+  $('#tCodeShow').textContent = code;
+  await tLoad();
+}
+async function tLoad() {
+  $('#tMsg').textContent = '';
+  const c = await api.req('POST', `class/${encodeURIComponent(T.code)}/teacher`, {});
+  T.cls = c; S.cls = c;
+  $('#tName').value = c.name; $('#tGoal').value = c.goal; $('#tGuide').value = c.guide || DEFAULT_GUIDE; $('#tNewPin').value = '';
+  R = c.roster.map(s => ({ ...s })); renderRoster();
+  await tPosts(); tSurveys();
+}
+async function tPosts() {
+  const code = T.code, box = $('#tList');
+  let all = []; try { all = await api.req('GET', `class/${encodeURIComponent(code)}/posts`); } catch {}
+  const ex = all.find(p => p.num === 0); const list = all.filter(p => p.num !== 0);
+  const eb = $('#exTeacher'); eb.innerHTML = '';
+  if (ex) eb.appendChild(card(ex, { teacher: true, onDelete: () => $('#tExDel').click() }));
+  else eb.innerHTML = '<p class="hint" style="margin:0 0 10px">아직 예시가 없어요. 아래에서 선생님이 남긴 선플을 올려 주세요.</p>';
+  $('#tCount').textContent = list.length ? `(${list.length}개)` : '';
+  box.innerHTML = list.length ? '' : '<div class="empty">아직 올라온 선플이 없어요.</div>';
+  list.forEach(p => {
+    const r = document.createElement('div'); r.className = 'trow';
+    r.innerHTML = `<img src="${api.img(p, 'thumb')}" alt="" style="cursor:zoom-in"><div class="tx"><b>${p.num}번 ${esc(p.name)} · ${ago(p.created)}</b>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title || p.url)}</a><div>💗 ${p.hearts} · 🏠 ${p.fam}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
+      <button class="pbtn sm" data-d><img src="img/trash.webp" alt="">지우기</button>`;
+    $('img', r).onclick = () => { const lb = $('#lightbox'); $('img', lb).src = api.img(p, 'full'); lb.classList.remove('hidden'); };
+    $('[data-d]', r).onclick = async () => {
+      if (!await ask(`${p.num}번 ${esc(p.name)}의 선플을 지울까요?`, '지우기')) return;
+      try { await api.req('DELETE', `class/${code}/posts/${p.id}`); toast('지웠어요.'); tPosts(); } catch (e) { toast(e.message); }
+    };
+    box.appendChild(r);
+  });
+}
+/* 선생님 예시 올리기 */
+async function tTake(file) {
+  if (!file || !/^image\//.test(file.type)) { toast('사진 파일만 올릴 수 있어요.'); return; }
+  try {
+    const im = await loadImage(file);
+    T.ex.full = shrink(im, 1400, 0.82); T.ex.thumb = shrink(im, 560, 0.75);
+    $('#tDropInner').innerHTML = `<img class="pv" src="${T.ex.thumb}" alt="" style="max-height:200px"><div class="small">✅ 사진 준비 완료</div>`;
+  } catch (e) { toast(e.message); }
+}
+const tDrop = $('#tDrop');
+$('#tFile').onchange = e => tTake(e.target.files[0]);
+['dragenter', 'dragover'].forEach(t => tDrop.addEventListener(t, e => { e.preventDefault(); tDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => tDrop.addEventListener(t, e => { e.preventDefault(); tDrop.classList.remove('over'); }));
+tDrop.addEventListener('drop', e => tTake(e.dataTransfer.files[0]));
+document.addEventListener('paste', e => {
+  if ($('#teacher').classList.contains('hidden') || document.activeElement === $('#pasteZone')) return;
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) { e.preventDefault(); tTake(item.getAsFile()); toast('예시 캡처 사진을 붙여 넣었어요!'); }
+});
+$('#tExSave').onclick = async () => {
+  if (!T.ex.full) { toast('예시 캡처 사진을 먼저 골라 주세요.'); return; }
+  if (!parseYouTube($('#tYt').value)) { toast('유튜브 영상 링크를 확인해 주세요.'); return; }
+  try {
+    await api.req('PUT', `class/${encodeURIComponent(T.code)}/example`, { url: $('#tYt').value.trim(), note: $('#tNote').value.trim(), img: T.ex.full, thumb: T.ex.thumb });
+    T.ex = { full: null, thumb: null }; $('#tYt').value = ''; $('#tNote').value = ''; $('#tFile').value = '';
+    $('#tDropInner').innerHTML = '<img class="ic" src="img/upload.webp" alt=""><div class="big">예시 캡처 사진</div><div class="small">눌러서 고르거나 끌어다 놓거나 Ctrl+V</div>';
+    toast('선생님 예시를 올렸어요! 선플 벽 맨 위에 보여요.'); tPosts();
+  } catch (e) { toast(e.message); }
+};
+$('#tExDel').onclick = async () => {
+  if (!await ask('선생님 예시를 지울까요?', '지우기')) return;
+  try { await api.req('DELETE', `class/${encodeURIComponent(T.code)}/example`); toast('예시를 지웠어요.'); tPosts(); } catch (e) { toast(e.message); }
+};
+$('#tGuideReset').onclick = () => { $('#tGuide').value = DEFAULT_GUIDE; };
+/* 학급 QR */
+function showQr(code, name) {
+  const url = joinUrl(code);
+  let svg = '';
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }
+  catch { svg = '<p>QR을 만들 수 없어요.</p>'; }
+  const m = modal(`<h3>${esc(name)} 선플 달기 운동</h3>
+    <p style="margin:0">휴대폰·태블릿 카메라로 찍으면 바로 우리 반으로 들어와요!<br><small>학생은 [학생으로 입장], 가족은 [학부모로 입장]을 눌러요.</small></p>
+    <div class="qr">${svg}</div>
+    <p style="margin:0;font-weight:800">학급 코드</p><p class="cd">${esc(code)}</p>
+    <div class="url">${esc(url)}</div>
+    <div class="acts"><button class="pbtn" data-cp>주소 복사</button><button class="pbtn pink" data-close>닫기</button></div>`, 'qrbox');
+  $('[data-cp]', m).onclick = async () => { if (await copyText(url)) toast('입장 주소를 복사했어요!'); };
+}
+$('#tQr').onclick = () => showQr(T.code, $('#tName').value || '우리 반');
+$('#tParent').onclick = async () => {
+  const t = `[${$('#tName').value || '우리 반'} 선플 달기 운동 안내]\n우리 반 아이들이 유튜브 영상에 남긴 따뜻한 댓글(선플)을 가정에서도 함께 볼 수 있습니다.\n\n1. 주소: ${joinUrl(T.code)}\n2. 학급 코드: ${T.code}\n3. [학부모로 입장] → 자녀 이름 선택\n\n학부모 입장에서는 글을 쓸 수 없고, 아이들의 선플을 보고 💜 가족 응원을 보낼 수 있습니다. 많은 칭찬과 응원 부탁드립니다.`;
+  if (await copyText(t)) toast('학부모 안내문을 복사했어요! 알림장이나 학급 게시판에 붙여 넣어 주세요.');
+};
+$('#tCopyCode').onclick = async () => { if (await copyText(joinUrl(T.code))) toast('입장 주소를 복사했어요! 학급 게시판에 붙여 넣어 주세요.'); };
+/* 명단 표: 엑셀·한글 붙여넣기 */
+let R = [];
+const HEAD = /^(번호|번|no\.?|이름|성명|학생|성별|학번|비고|출석번호)$/i;
+function cellsToRoster(rows) {
+  rows = rows.map(r => r.map(c => String(c).replace(/ /g, ' ').trim())).filter(r => r.some(Boolean));
+  // 이름이 가로 한 줄로만 있으면 세로로 바꿔요
+  if (rows.length === 1 && rows[0].filter(Boolean).length > 2) rows = rows[0].filter(Boolean).map(c => [c]);
+  const out = []; let auto = 0;
+  for (const r of rows) {
+    let num = null, name = null;
+    for (const c of r) {
+      if (!c) continue;
+      const m = c.match(/^(\d{1,3})\s*(번|\.|\))?$/);
+      if (m && num == null) { num = +m[1]; continue; }
+      const m2 = c.match(/^(\d{1,3})\s*(?:번|\.|\))?\s+(\S.*)$/);   // "1 김민서", "1번 김민서"
+      if (m2 && num == null && !name) { num = +m2[1]; name = m2[2]; continue; }
+      if (!name && !HEAD.test(c) && /[가-힣A-Za-z]/.test(c) && !/^(남|여|남자|여자|M|F)$/i.test(c)) name = c;
+    }
+    if (!name) continue;
+    name = name.replace(/\s+/g, ' ').slice(0, 20);
+    if (num == null) num = ++auto; else auto = num;
+    out.push({ num, name });
+  }
+  return out;
+}
+function parseClipboard(dt) {
+  const html = dt.getData('text/html');
+  if (html && /<t[dh][\s>]/i.test(html)) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const rows = [...doc.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td,th')].map(td => td.textContent));
+    const r = cellsToRoster(rows); if (r.length) return r;
+  }
+  const text = dt.getData('text/plain') || '';
+  const rows = text.replace(/\r/g, '').split('\n').map(l => l.includes('\t') ? l.split('\t') : (/^\s*\d{1,3}\s*(번|\.|\))?\s+\S/.test(l) ? [l] : l.split(/\s{2,}|,/)));
+  return cellsToRoster(rows);
+}
+function renderRoster() {
+  const nums = R.map(s => +s.num); const body = $('#rBody'); body.innerHTML = '';
+  R.forEach((s, i) => {
+    const tr = document.createElement('tr');
+    if (nums.indexOf(+s.num) !== i || nums.lastIndexOf(+s.num) !== i) tr.className = 'dup';
+    tr.innerHTML = `<td><input type="number" min="1" value="${esc(s.num)}" aria-label="번호"></td><td><input value="${esc(s.name)}" maxlength="20" aria-label="이름"></td><td><button class="x" type="button" aria-label="이 줄 지우기">✕</button></td>`;
+    const [ni, mi] = $$('input', tr);
+    ni.onchange = () => { s.num = +ni.value; renderRoster(); };
+    mi.oninput = () => { s.name = mi.value; };
+    $('.x', tr).onclick = () => { R.splice(i, 1); renderRoster(); };
+    body.appendChild(tr);
+  });
+  const dup = $$('#rBody tr.dup').length;
+  $('#rCount').textContent = `${R.length}명` + (dup ? ' · ⚠ 번호가 겹치는 줄이 있어요' : '');
+  if (!R.length) body.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:18px;color:var(--ink2)">아직 명단이 없어요. 위 칸에 붙여 넣어 주세요.</td></tr>';
+}
+const pz = $('#pasteZone');
+pz.addEventListener('click', () => pz.focus());
+pz.addEventListener('paste', async e => {
+  e.preventDefault();
+  const list = parseClipboard(e.clipboardData);
+  if (!list.length) { toast('번호·이름을 찾지 못했어요. 표의 이름 칸을 포함해서 복사해 주세요.'); return; }
+  if (R.length && !await ask(`지금 명단(${R.length}명)을 붙여 넣은 명단(${list.length}명)으로 바꿀까요?`, '바꾸기')) return;
+  R = list.sort((a, b) => a.num - b.num); renderRoster();
+  toast(`${list.length}명을 불러왔어요! 확인 후 [저장하기]를 눌러 주세요.`);
+});
+$('#rAdd').onclick = () => { R.push({ num: (R.length ? Math.max(...R.map(s => +s.num || 0)) : 0) + 1, name: '' }); renderRoster(); const ins = $$('#rBody input'); ins[ins.length - 1]?.focus(); };
+$('#rClear').onclick = async () => { if (R.length && await ask('명단을 모두 지울까요?', '지우기')) { R = []; renderRoster(); } };
+
+$('#tSave').onclick = async () => {
+  const roster = R.map(s => ({ num: +s.num, name: String(s.name || '').trim() })).filter(s => s.num > 0 && s.name);
+  if (new Set(roster.map(s => s.num)).size !== roster.length) { $('#tMsg').textContent = '번호가 겹치는 학생이 있어요. 빨간 줄을 고쳐 주세요.'; return; }
+  const newPin = $('#tNewPin').value.trim();
+  const g = $('#tGuide').value.trim();
+  try {
+    const c = await api.req('PUT', 'class/' + encodeURIComponent(T.code), { name: $('#tName').value.trim() || '우리 반', goal: +$('#tGoal').value || 100, roster, guide: g === DEFAULT_GUIDE ? '' : g, newPin });
+    if (newPin) api.pin = newPin;
+    $('#tMsg').textContent = `저장했어요! 학생 ${c.roster.length}명` + (newPin ? ' · 비밀번호도 바꿨어요' : '');
+    $('#tNewPin').value = ''; R = c.roster.map(s => ({ ...s })); renderRoster();
+  } catch (e) { $('#tMsg').textContent = e.message; }
+};
+$('#tExit').onclick = () => { api.pin = ''; T.code = ''; goLogin(); };
+
+/* ---------- 시작 ---------- */
+async function route() {
+  const h = location.hash.match(/^#\/family\/([^/]+)\/(\d+)/);
+  if (h) return openFamily(decodeURIComponent(h[1]).toUpperCase(), +h[2]);
+  const j = location.hash.match(/^#\/join\/([^/?#]+)/);
+  if (j) {
+    const code = decodeURIComponent(j[1]).toUpperCase();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    const sess = store.get('sunple_session', null);
+    if (!(sess && sess.code === code)) { store.del('sunple_session'); goLogin(); $('#codeIn').value = code; return enterCode(code); }
+  }
+  const sess = store.get('sunple_session', null);
+  if (sess) {
+    try { S.cls = await api.req('GET', 'class/' + encodeURIComponent(sess.code)); AVMAP = S.cls.avatars || {}; const st = S.cls.roster.find(s => s.num === sess.num);
+      if (st) { S.me = { code: S.cls.code, num: st.num, name: st.name, role: sess.role === 'parent' ? 'parent' : 'student' }; return startApp(); } } catch {}
+    store.del('sunple_session');
+  }
+  goLogin();
+}
+window.addEventListener('hashchange', route);
+api.init().then(route);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+name = "sunple"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sunple-db"
+database_id = "edc73d9a-97c9-43c8-a88f-73908ada69dc"
