@@ -457,6 +457,39 @@ body:not(.parent) .parent-only{display:none!important}
 .edbox{text-align:left}
 .edbox textarea{min-height:200px;font-size:15px}
 .edbox .warn{background:#FFF3C4;border:2px solid #F0CF7A;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#8A5A00;margin:8px 0}
+.ttabbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.ttabbar .tt{font-family:var(--pixel);font-size:17px;border:3px solid var(--line);border-radius:12px;padding:10px 16px;background:#F6EEFA;box-shadow:inset 0 -4px 0 #DCC8E8,0 4px 0 var(--line)}
+.ttabbar .tt.on{background:var(--purple);color:#fff;box-shadow:inset 0 -4px 0 var(--purple-d),0 4px 0 var(--line)}
+.sumstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sumstats .st{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 4px 0 #E3C5DD}
+.sumstats .st b{display:block;font-family:var(--pixel);font-size:26px;color:var(--pink);line-height:1.1}
+.sumstats .st span{font-size:13px;font-weight:700;color:var(--ink2)}
+.sumstats .miss{grid-column:1/-1;background:#FFF3C4;border-color:#E0A93A;font-size:14px;font-weight:700}
+.sumstats .miss em{font-style:normal;display:inline-block;background:#fff;border:2px solid #F0CF7A;border-radius:999px;padding:1px 9px;margin:3px 3px 0 0;font-size:13px}
+@media(max-width:700px){.sumstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sumbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sumbar input{width:170px;padding:8px 12px;font-size:15px}
+.sumwrap{overflow-x:auto;border:3px solid var(--line);border-radius:14px;background:#fff}
+.sumtbl{width:100%;border-collapse:collapse;font-size:15px;min-width:720px}
+.sumtbl th{background:#F3E6F8;padding:9px 8px;text-align:center;font-size:13px;border-bottom:2px solid var(--line);position:sticky;top:0}
+.sumtbl td{padding:8px;border-bottom:1px solid #F0DDEA;text-align:center;font-variant-numeric:tabular-nums}
+.sumtbl td.nm{text-align:left;font-weight:800}
+.sumtbl td.nm img{height:28px;vertical-align:middle;margin-right:6px}
+.sumtbl tr.row{cursor:pointer}
+.sumtbl tr.row:hover td{background:#FFF6FB}
+.sumtbl tr.row.zero td{color:#9B86A6}
+.sumtbl tr.row.zero td.cnt b{color:var(--pink-d)}
+.sumtbl td.cnt b{font-family:var(--pixel);font-size:18px;color:var(--pink)}
+.sumtbl .arrow{display:inline-block;transition:transform .2s}
+.sumtbl tr.row.open .arrow{transform:rotate(180deg)}
+.sumtbl tr.det td{background:#FBF4FD;text-align:left;padding:10px 14px}
+.dpost{background:#fff;border:2px solid #EBD3E3;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.dpost .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink2)}
+.dpost .top a{color:var(--pink-d);word-break:break-all}
+.dpost .top .sp{margin-left:auto;display:flex;gap:6px}
+.dpost .txt{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6;margin-top:6px}
+.badge{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px}
+.badge.ok{background:#DDF7EE;color:#14805F}.badge.wt{background:#FFF3C4;color:#8A5A00}.badge.no{background:#F3E6F8;color:var(--ink2)}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -659,6 +692,11 @@ body:not(.parent) .parent-only{display:none!important}
     <div class="me"><button class="pbtn sm" id="tExit" type="button"><img src="img/exit.webp" alt="">나가기</button></div>
   </header>
   <main class="panel view">
+    <div class="ttabbar" role="tablist">
+      <button class="tt on" data-tv="set" type="button">⚙️ 학급 관리</button>
+      <button class="tt" data-tv="sum" type="button">📊 학생별 선플 정리</button>
+    </div>
+    <div id="tv-set">
     <div class="t-grid">
       <div>
         <div class="tcard">
@@ -725,6 +763,23 @@ body:not(.parent) .parent-only{display:none!important}
         <div class="vhead"><h2 style="font-size:22px">올라온 선플 <span id="tCount" style="color:var(--pink)"></span></h2><p class="hint">잘못 올린 글은 지울 수 있어요.</p></div>
         <div class="tlist" id="tList"></div>
       </div>
+    </div>
+    </div>
+    <div id="tv-sum" class="hidden">
+      <div class="sumstats" id="sumStats"></div>
+      <div class="sumbar">
+        <div class="chips" id="sumFilter">
+          <button class="fchip on" data-f="all">전체</button>
+          <button class="fchip" data-f="none">아직 안 올린 학생</button>
+          <button class="fchip" data-f="wait">부모님 확인 전 있음</button>
+          <button class="fchip" data-f="nosv">만족도 미응답</button>
+        </div>
+        <input id="sumSearch" placeholder="이름·번호 찾기" aria-label="학생 찾기">
+        <button class="pbtn sm" id="sumCopy" type="button">📋 학생별 표 복사 (엑셀)</button>
+        <button class="pbtn sm" id="sumCopyAll" type="button">📋 선플 내용 전체 복사</button>
+      </div>
+      <div class="sumwrap"><table class="sumtbl" id="sumTbl"></table></div>
+      <p class="hint" style="margin-top:8px;font-size:13px">학생 줄을 누르면 그 학생이 올린 선플 내용이 펼쳐져요. 펼친 곳에서 바로 고치거나 지울 수 있어요.</p>
     </div>
   </main>
 </section>
@@ -1592,7 +1647,7 @@ let SVR = [], svRole = 'student';
 async function tSurveys() {
   try { SVR = await api.req('GET', `class/${encodeURIComponent(T.code)}/surveys`); } catch { SVR = []; }
   $$('#svTabs .fchip').forEach(b => { $('span', b).textContent = `(${SVR.filter(r => r.role === b.dataset.r).length})`; });
-  renderSv();
+  renderSv(); renderSum();
 }
 function renderSv() {
   const C = SURVEY[svRole], list = SVR.filter(r => r.role === svRole), box = $('#svBox');
@@ -1677,6 +1732,7 @@ async function tPosts() {
   const code = T.code, box = $('#tList');
   let all = []; try { all = await api.req('GET', `class/${encodeURIComponent(code)}/posts`); } catch {}
   const ex = all.find(p => p.num === 0); const list = all.filter(p => p.num !== 0);
+  T.posts = list; renderSum();
   const eb = $('#exTeacher'); eb.innerHTML = '';
   if (ex) eb.appendChild(card(ex, { teacher: true, onDelete: () => $('#tExDel').click() }));
   else eb.innerHTML = '<p class="hint" style="margin:0 0 10px">아직 예시가 없어요. 아래에서 선생님이 남긴 선플을 올려 주세요.</p>';
@@ -1696,6 +1752,85 @@ async function tPosts() {
     box.appendChild(r);
   });
 }
+/* 학생별 선플 정리 */
+let sumFilter = 'all', sumOpen = new Set();
+$$('.ttabbar .tt').forEach(b => b.onclick = () => {
+  $$('.ttabbar .tt').forEach(x => x.classList.toggle('on', x === b));
+  $('#tv-set').classList.toggle('hidden', b.dataset.tv !== 'set'); $('#tv-sum').classList.toggle('hidden', b.dataset.tv !== 'sum');
+  if (b.dataset.tv === 'sum') renderSum();
+});
+$$('#sumFilter .fchip').forEach(b => b.onclick = () => { $$('#sumFilter .fchip').forEach(x => x.classList.toggle('on', x === b)); sumFilter = b.dataset.f; renderSum(); });
+$('#sumSearch').addEventListener('input', () => renderSum());
+function sumRows() {
+  const posts = T.posts || [], roster = (T.cls && T.cls.roster) || [];
+  const by = new Map(roster.map(s => [s.num, { num: s.num, name: s.name, posts: [] }]));
+  posts.forEach(p => { if (!by.has(p.num)) by.set(p.num, { num: p.num, name: p.name, posts: [] }); by.get(p.num).posts.push(p); });
+  return [...by.values()].sort((a, b) => a.num - b.num).map(r => {
+    const ps = r.posts.sort((a, b) => b.created - a.created);
+    return { ...r, n: ps.length, done: ps.filter(p => p.posted).length, wait: ps.filter(p => !p.posted).length,
+      h: ps.reduce((a, p) => a + p.hearts, 0), f: ps.reduce((a, p) => a + p.fam, 0), last: ps[0] ? ps[0].created : 0,
+      svS: (SVR || []).some(v => v.role === 'student' && v.num === r.num), svP: (SVR || []).some(v => v.role === 'parent' && v.num === r.num) };
+  });
+}
+const fdate = (t) => { if (!t) return '-'; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function renderSum() {
+  if (!T.cls) return;
+  const par = T.cls.mode !== 'self', rows = sumRows(), total = rows.length;
+  const joined = rows.filter(r => r.n).length, nPosts = rows.reduce((a, r) => a + r.n, 0), nDone = rows.reduce((a, r) => a + r.done, 0);
+  const miss = rows.filter(r => !r.n);
+  $('#sumStats').innerHTML = `
+    <div class="st"><b>${joined} / ${total}</b><span>참여한 학생</span></div>
+    <div class="st"><b>${nPosts} / ${T.cls.goal}</b><span>우리 반 선플 / 공동 목표</span></div>
+    <div class="st"><b>${par ? `${nDone} / ${nPosts}` : rows.reduce((a, r) => a + r.h, 0)}</b><span>${par ? '부모님 댓글 완료' : '받은 친구 하트'}</span></div>
+    <div class="st"><b>${rows.filter(r => r.svS).length} / ${total}</b><span>학생 만족도 응답</span></div>
+    ${miss.length ? `<div class="st miss">✏️ 아직 안 올린 학생 ${miss.length}명<br>${miss.map(r => `<em>${r.num}번 ${esc(r.name)}</em>`).join('')}</div>` : `<div class="st miss" style="background:#DDF7EE;border-color:#9FE0C9">🎉 모든 학생이 선플을 1개 이상 올렸어요!</div>`}`;
+  const q = $('#sumSearch').value.trim();
+  const list = rows.filter(r => (sumFilter === 'all' || (sumFilter === 'none' && !r.n) || (sumFilter === 'wait' && par && r.wait) || (sumFilter === 'nosv' && !r.svS))
+    && (!q || r.name.includes(q) || String(r.num) === q));
+  const head = `<tr><th>번호</th><th style="text-align:left">이름</th><th>선플</th>${par ? '<th>부모님 댓글</th>' : ''}<th>💗 친구</th><th>💜 가족</th><th>마지막으로 올린 때</th><th>만족도 (학생/학부모)</th><th></th></tr>`;
+  const cols = par ? 9 : 8;
+  $('#sumTbl').innerHTML = head + (list.length ? list.map(r => `
+    <tr class="row ${r.n ? '' : 'zero'} ${sumOpen.has(r.num) ? 'open' : ''}" data-n="${r.num}">
+      <td>${r.num}</td><td class="nm"><img src="${avatar(r.num)}" alt="">${esc(r.name)}</td>
+      <td class="cnt"><b>${r.n}</b>개</td>
+      ${par ? `<td>${r.n ? (r.wait ? `<span class="badge wt">⏳ ${r.wait}개 확인 전</span>` : '<span class="badge ok">✅ 모두 완료</span>') : '-'}</td>` : ''}
+      <td>${r.h}</td><td>${r.f}</td><td>${fdate(r.last)}</td>
+      <td><span class="badge ${r.svS ? 'ok' : 'no'}">${r.svS ? '✔' : '–'}</span> / <span class="badge ${r.svP ? 'ok' : 'no'}">${r.svP ? '✔' : '–'}</span></td>
+      <td>${r.n ? '<span class="arrow">▼</span>' : ''}</td></tr>
+    ${sumOpen.has(r.num) && r.n ? `<tr class="det"><td colspan="${cols}">${r.posts.map(p => `
+      <div class="dpost" data-id="${esc(p.id)}"><div class="top"><span>${fdate(p.created)}${p.edited ? ' · 수정됨' : ''}</span>
+        <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title || (linkInfo(p.url) || { name: '링크' }).name)}</a>
+        ${par ? (p.posted ? '<span class="badge ok">✅ 댓글 달림</span>' : '<span class="badge wt">⏳ 확인 전</span>') : ''}
+        <span>💗 ${p.hearts} · 💜 ${p.fam}</span>
+        <span class="sp"><button class="pbtn sm" data-e type="button">✏️ 고치기</button><button class="pbtn sm" data-d type="button">지우기</button></span></div>
+        <div class="txt">${esc(p.note || '(선플 내용 없음)')}</div></div>`).join('')}</td></tr>` : ''}`).join('')
+    : `<tr><td colspan="${cols}" style="padding:24px;color:var(--ink2)">해당하는 학생이 없어요.</td></tr>`);
+  $$('#sumTbl tr.row').forEach(tr => tr.onclick = () => { const n = +tr.dataset.n; if (!rows.find(r => r.num === n).n) return; sumOpen.has(n) ? sumOpen.delete(n) : sumOpen.add(n); renderSum(); });
+  $$('#sumTbl .dpost').forEach(d => {
+    const p = (T.posts || []).find(x => x.id === d.dataset.id);
+    $('[data-e]', d).onclick = (e) => { e.stopPropagation(); openEdit(p, { teacher: true, done: tPosts }); };
+    $('[data-d]', d).onclick = async (e) => {
+      e.stopPropagation();
+      if (!await ask(`${p.num}번 ${esc(p.name)}의 선플을 지울까요?`, '지우기')) return;
+      try { await api.req('DELETE', `class/${T.code}/posts/${p.id}`); toast('지웠어요.'); tPosts(); } catch (er) { toast(er.message); }
+    };
+  });
+}
+$('#sumCopy').onclick = async () => {
+  const par = T.cls.mode !== 'self', rows = sumRows();
+  const head = ['번호', '이름', '선플 수', ...(par ? ['부모님 댓글 완료', '확인 전'] : []), '친구 하트', '가족 응원', '마지막으로 올린 때', '학생 만족도', '학부모 만족도'];
+  const body = rows.map(r => [r.num, r.name, r.n, ...(par ? [r.done, r.wait] : []), r.h, r.f, r.last ? new Date(r.last).toLocaleString('ko-KR') : '', r.svS ? 'O' : '', r.svP ? 'O' : '']);
+  if (await copyText([head, ...body].map(r => r.join('\t')).join('\n'))) toast('학생별 표를 복사했어요! 엑셀에 붙여 넣어 주세요.');
+};
+$('#sumCopyAll').onclick = async () => {
+  const par = T.cls.mode !== 'self', ps = (T.posts || []).slice().sort((a, b) => a.num - b.num || a.created - b.created);
+  if (!ps.length) { toast('복사할 선플이 없어요.'); return; }
+  const head = ['번호', '이름', '올린 때', '링크', '선플 내용', ...(par ? ['부모님 댓글'] : []), '친구 하트', '가족 응원'];
+  const clean = (t) => String(t || '').replace(/[\t\r\n]+/g, ' ');
+  const body = ps.map(p => [p.num, p.name, new Date(p.created).toLocaleString('ko-KR'), p.url, clean(p.note), ...(par ? [p.posted ? '완료' : '확인 전'] : []), p.hearts, p.fam]);
+  if (await copyText([head, ...body].map(r => r.join('\t')).join('\n'))) toast(`선플 ${ps.length}개를 복사했어요! 엑셀에 붙여 넣어 주세요.`);
+};
+
 /* 선생님 예시 올리기 */
 async function tTake(file) {
   if (!file || !/^image\//.test(file.type)) { toast('사진 파일만 올릴 수 있어요.'); return; }
@@ -1824,10 +1959,10 @@ $('#tSave').onclick = async () => {
     const c = await api.req('PUT', 'class/' + encodeURIComponent(T.code), { name: $('#tName').value.trim() || '우리 반', goal: +$('#tGoal').value || 100, mode: ($('[name=tMode]:checked') || {}).value || 'parent', roster, guide: g === DEFAULT_GUIDE ? '' : g, newPin });
     if (newPin) api.pin = newPin;
     $('#tMsg').textContent = `저장했어요! 학생 ${c.roster.length}명` + (newPin ? ' · 비밀번호도 바꿨어요' : '');
-    $('#tNewPin').value = ''; R = c.roster.map(s => ({ ...s })); renderRoster();
+    $('#tNewPin').value = ''; R = c.roster.map(s => ({ ...s })); renderRoster(); T.cls = c; S.cls = c; renderSum();
   } catch (e) { $('#tMsg').textContent = e.message; }
 };
-$('#tExit').onclick = () => { api.pin = ''; T.code = ''; goLogin(); };
+$('#tExit').onclick = () => { api.pin = ''; T.code = ''; sumOpen.clear(); $('.ttabbar .tt[data-tv=set]').click(); goLogin(); };
 
 /* ---------- 시작 ---------- */
 async function route() {
