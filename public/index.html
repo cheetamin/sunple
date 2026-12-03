@@ -808,9 +808,9 @@ body:not(.parent) .parent-only{display:none!important}
   <main class="panel view" id="aLogin" style="max-width:460px;margin:40px auto;text-align:center">
     <img src="img/crown.webp" alt="" style="height:70px">
     <h2 class="ttl" style="margin:8px 0">전체 관리자 로그인</h2>
-    <p class="hint" style="margin-bottom:12px">모든 학급의 만족도 조사와 참여 현황을 봐요.<br>운영자 학급의 학급 코드와 선생님 비밀번호로 들어와요.</p>
-    <form id="aForm" class="tform"><input id="aCode" placeholder="운영자 학급 코드" style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" autocomplete="username">
-      <input type="password" id="aPin" placeholder="선생님 비밀번호" autocomplete="current-password"><button class="pbtn pink" type="submit">확인</button></form>
+    <p class="hint" style="margin-bottom:12px">모든 학급의 만족도 조사와 참여 현황을 봐요.<br>관리자 비밀번호로 들어와요.</p>
+    <form id="aForm" class="tform">
+      <input type="password" id="aPin" placeholder="관리자 비밀번호" autocomplete="current-password"><button class="pbtn pink" type="submit">확인</button></form>
     <div class="msg" id="aMsg"></div>
   </main>
   <main class="panel view hidden" id="aDash">
@@ -825,7 +825,7 @@ body:not(.parent) .parent-only{display:none!important}
     <div class="vhead"><h2 style="font-size:22px">🏫 학급별 현황</h2><button class="pbtn sm" id="aCopyCls" type="button">📋 학급별 표 복사 (엑셀)</button></div>
     <div class="sumwrap"><table class="sumtbl" id="aTbl"></table></div>
     <p class="hint" style="margin-top:8px;font-size:13px">개인정보 보호를 위해 관리자 화면에는 학생 이름 없이 학급과 번호만 보여요.</p>
-    <p class="hint" style="font-size:13px">🔑 관리자 비밀번호는 운영자 학급의 선생님 비밀번호와 같아요. 바꾸려면 그 학급 [선생님 관리실 → 학급 설정]에서 바꿔 주세요.</p>
+    <p class="hint" style="font-size:13px">🔑 관리자 비밀번호는 운영자만 알고 있어요. 바꾸고 싶으면 Claude에게 말해 주세요.</p>
   </main>
 </section>
 
@@ -983,7 +983,7 @@ const demo = {
         .map((n, i) => ({ name: n, code: '99' + i, officeCode: 'S10', office: '체험교육청', kind: '초등학교', region: '체험', address: '체험시 선플로 ' + (i + 1) }));
     }
     if (p[0] === 'admin') {
-      (api.adminCode === 'SUN123' && api.adminPin === (db.classes.SUN123 || {}).pin) || fail('관리자 비밀번호가 맞지 않아요. (체험판: SUN123 / 0000)');
+      api.adminPin === '0000' || fail('관리자 비밀번호가 맞지 않아요. (체험판: 0000)');
       if (p[1] === 'login') return { ok: true };
       if (p[1] === 'overview') {
         const classes = Object.values(db.classes).map(c => { const ps = db.posts.filter(x => x.code === c.code && x.num > 0);
@@ -2082,7 +2082,7 @@ $('#tExit').onclick = () => { api.pin = ''; T.code = ''; sumOpen.clear(); $('.tt
 let AD = { classes: [], surveys: [] };
 function openAdmin() { show('admin'); $('#aLogin').classList.toggle('hidden', !!api.adminPin); $('#aDash').classList.toggle('hidden', !api.adminPin); if (api.adminPin) aLoad(); else setTimeout(() => $('#aPin').focus(), 50); }
 $('#aForm').onsubmit = async (e) => {
-  e.preventDefault(); api.adminPin = $('#aPin').value.trim(); api.adminCode = $('#aCode').value.trim().toUpperCase();
+  e.preventDefault(); api.adminPin = $('#aPin').value.trim(); api.adminCode = '';
   try { await api.req('POST', 'admin/login', {}); $('#aPin').value = ''; openAdmin(); }
   catch (er) { api.adminPin = ''; $('#aMsg').textContent = er.message; }
 };

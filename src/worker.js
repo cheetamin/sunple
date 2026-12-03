@@ -53,12 +53,15 @@ async function sha(text) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 const pinHash = (code, pin) => sha('sunple:' + code + ':' + pin);
-// 전체 관리자 = 운영자 학급(settings.owner_class)의 선생님 비밀번호로 들어와요
+// 전체 관리자 = 관리자 비밀번호(settings.admin_hash)로 들어와요 (예전 방식: 운영자 학급 코드 + 선생님 비밀번호도 계속 돼요)
 async function isAdmin(env, req) {
   const pin = req.headers.get('x-admin-pin') || '';
   const code = cleanCode(req.headers.get('x-admin-code') || '');
   if (!pin) return false;
   if (env.TEACHER_PIN && pin === env.TEACHER_PIN) return true;
+  // 관리자 전용 비밀번호 (settings.admin_hash = sha256('sunple:admin:' + 비밀번호))
+  const ah = await env.DB.prepare("SELECT value FROM settings WHERE key = 'admin_hash'").first();
+  if (ah && ah.value && ah.value === (await sha('sunple:admin:' + pin))) return true;
   const own = await env.DB.prepare("SELECT value FROM settings WHERE key = 'owner_class'").first();
   if (!own || !code || cleanCode(own.value) !== code) return false;
   const row = await getRow(env, code);
