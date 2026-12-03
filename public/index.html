@@ -797,8 +797,9 @@ body:not(.parent) .parent-only{display:none!important}
   <main class="panel view" id="aLogin" style="max-width:460px;margin:40px auto;text-align:center">
     <img src="img/crown.webp" alt="" style="height:70px">
     <h2 class="ttl" style="margin:8px 0">전체 관리자 로그인</h2>
-    <p class="hint" style="margin-bottom:12px">모든 학급의 만족도 조사와 참여 현황을 봐요.</p>
-    <form id="aForm" style="display:flex;gap:8px"><input type="password" id="aPin" placeholder="관리자 비밀번호" autocomplete="current-password"><button class="pbtn pink" type="submit">확인</button></form>
+    <p class="hint" style="margin-bottom:12px">모든 학급의 만족도 조사와 참여 현황을 봐요.<br>운영자 학급의 학급 코드와 선생님 비밀번호로 들어와요.</p>
+    <form id="aForm" class="tform"><input id="aCode" placeholder="운영자 학급 코드" style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" autocomplete="username">
+      <input type="password" id="aPin" placeholder="선생님 비밀번호" autocomplete="current-password"><button class="pbtn pink" type="submit">확인</button></form>
     <div class="msg" id="aMsg"></div>
   </main>
   <main class="panel view hidden" id="aDash">
@@ -813,8 +814,7 @@ body:not(.parent) .parent-only{display:none!important}
     <div class="vhead"><h2 style="font-size:22px">🏫 학급별 현황</h2><button class="pbtn sm" id="aCopyCls" type="button">📋 학급별 표 복사 (엑셀)</button></div>
     <div class="sumwrap"><table class="sumtbl" id="aTbl"></table></div>
     <p class="hint" style="margin-top:8px;font-size:13px">개인정보 보호를 위해 관리자 화면에는 학생 이름 없이 학급과 번호만 보여요.</p>
-    <details class="exfold" style="margin-top:16px"><summary>🔑 관리자 비밀번호 바꾸기 <span>눌러서 펼치기</span></summary>
-      <div style="display:flex;gap:8px;margin-top:10px;max-width:480px"><input type="password" id="aNew" placeholder="새 비밀번호 (6자리 이상)" autocomplete="new-password"><button class="pbtn sm pink" id="aSaveNew" type="button">바꾸기</button></div></details>
+    <p class="hint" style="font-size:13px">🔑 관리자 비밀번호는 운영자 학급의 선생님 비밀번호와 같아요. 바꾸려면 그 학급 [선생님 관리실 → 학급 설정]에서 바꿔 주세요.</p>
   </main>
 </section>
 
@@ -899,7 +899,7 @@ const api = {
     if (this.mode === 'demo') return demo.handle(method, path, body, extra);
     const headers = { 'content-type': 'application/json' };
     if (this.pin) headers['x-teacher-pin'] = this.pin;
-    if (this.adminPin) headers['x-admin-pin'] = this.adminPin;
+    if (this.adminPin) { headers['x-admin-pin'] = this.adminPin; headers['x-admin-code'] = this.adminCode || ''; }
     const r = await fetch('api/' + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({ error: '서버 응답을 읽을 수 없어요.' }));
     if (!r.ok) throw new Error(j.error || '오류가 났어요.');
@@ -967,9 +967,8 @@ const demo = {
     };
     const delPost = (i) => { delete db.images[db.posts[i].id]; db.posts.splice(i, 1); };
     if (p[0] === 'admin') {
-      api.adminPin === (db.adminPin || '0000') || fail('관리자 비밀번호가 맞지 않아요. (체험판: 0000)');
+      (api.adminCode === 'SUN123' && api.adminPin === (db.classes.SUN123 || {}).pin) || fail('관리자 비밀번호가 맞지 않아요. (체험판: SUN123 / 0000)');
       if (p[1] === 'login') return { ok: true };
-      if (p[1] === 'pin') { (body.newPin || '').length >= 6 || fail('새 비밀번호는 6자리 이상으로 정해 주세요.'); db.adminPin = body.newPin; this.save(); return { ok: true }; }
       if (p[1] === 'overview') {
         const classes = Object.values(db.classes).map(c => { const ps = db.posts.filter(x => x.code === c.code && x.num > 0);
           return { code: c.code, name: c.name, goal: c.goal, mode: c.mode || 'parent', students: c.roster.length, posts: ps.length, joined: new Set(ps.map(x => x.num)).size, done: ps.filter(x => x.posted).length, last: ps.reduce((a, x) => Math.max(a, x.created), 0) }; });
@@ -2026,7 +2025,7 @@ $('#tExit').onclick = () => { api.pin = ''; T.code = ''; sumOpen.clear(); $('.tt
 let AD = { classes: [], surveys: [] };
 function openAdmin() { show('admin'); $('#aLogin').classList.toggle('hidden', !!api.adminPin); $('#aDash').classList.toggle('hidden', !api.adminPin); if (api.adminPin) aLoad(); else setTimeout(() => $('#aPin').focus(), 50); }
 $('#aForm').onsubmit = async (e) => {
-  e.preventDefault(); api.adminPin = $('#aPin').value.trim();
+  e.preventDefault(); api.adminPin = $('#aPin').value.trim(); api.adminCode = $('#aCode').value.trim().toUpperCase();
   try { await api.req('POST', 'admin/login', {}); $('#aPin').value = ''; openAdmin(); }
   catch (er) { api.adminPin = ''; $('#aMsg').textContent = er.message; }
 };
@@ -2076,10 +2075,6 @@ $('#aCopyCls').onclick = async () => {
   const head = ['학급 코드', '학급 이름', '학생 수', '참여 학생', '선플 수', '공동 목표', '부모님 댓글 완료', '학생 응답', '학부모 응답'];
   const rows = AD.classes.map(c => [c.code, c.name, c.students, c.joined, c.posts, c.goal, c.done, AD.surveys.filter(r => r.code === c.code && r.role === 'student').length, AD.surveys.filter(r => r.code === c.code && r.role === 'parent').length]);
   if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n'))) toast('학급별 표를 복사했어요!');
-};
-$('#aSaveNew').onclick = async () => {
-  const np = $('#aNew').value.trim();
-  try { await api.req('POST', 'admin/pin', { newPin: np }); api.adminPin = np; $('#aNew').value = ''; toast('관리자 비밀번호를 바꿨어요!'); } catch (e) { toast(e.message); }
 };
 
 /* ---------- 시작 ---------- */

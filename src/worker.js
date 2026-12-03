@@ -53,13 +53,16 @@ async function sha(text) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 const pinHash = (code, pin) => sha('sunple:' + code + ':' + pin);
-const adminHash = (pin) => sha('sunple-admin:' + pin);
+// 전체 관리자 = 운영자 학급(settings.owner_class)의 선생님 비밀번호로 들어와요
 async function isAdmin(env, req) {
   const pin = req.headers.get('x-admin-pin') || '';
+  const code = cleanCode(req.headers.get('x-admin-code') || '');
   if (!pin) return false;
   if (env.TEACHER_PIN && pin === env.TEACHER_PIN) return true;
-  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'admin_pin'").first();
-  return !!row && row.value === (await adminHash(pin));
+  const own = await env.DB.prepare("SELECT value FROM settings WHERE key = 'owner_class'").first();
+  if (!own || !code || cleanCode(own.value) !== code) return false;
+  const row = await getRow(env, code);
+  return !!row && !!row.pin && row.pin === (await pinHash(code, pin));
 }
 
 async function getRow(env, code) {
@@ -165,12 +168,6 @@ export default {
       if (parts[1] === 'admin') {
         if (!(await isAdmin(env, req))) return err('관리자 비밀번호가 맞지 않아요.', 401);
         if (parts[2] === 'login' && method === 'POST') return json({ ok: true });
-        if (parts[2] === 'pin' && method === 'POST') {
-          const b = await req.json().catch(() => ({}));
-          if (String(b.newPin || '').length < 6) return err('새 비밀번호는 6자리 이상으로 정해 주세요.');
-          await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('admin_pin', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(await adminHash(String(b.newPin))).run();
-          return json({ ok: true });
-        }
         if (parts[2] === 'overview' && method === 'GET') {
           const { results: cls } = await env.DB.prepare('SELECT code, name, goal, roster, mode, updated FROM classes ORDER BY code').all();
           const { results: ps } = await env.DB.prepare('SELECT code, num, COUNT(*) AS n, SUM(CASE WHEN posted > 0 THEN 1 ELSE 0 END) AS done, MIN(created) AS first, MAX(created) AS last FROM posts WHERE num > 0 GROUP BY code, num').all();
