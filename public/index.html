@@ -582,7 +582,7 @@ body:not(.parent) .parent-only{display:none!important}
         <div class="tcard">
           <h3><img src="img/gear.webp" alt="">학급 설정</h3>
           <div class="tform">
-            <label for="tName">학급 이름</label><input id="tName" maxlength="30" placeholder="예) 사랑가득반">
+            <label for="tName">학급 이름</label><input id="tName" maxlength="30" placeholder="예) 햇살반">
             <label for="tGoal">우리 반 공동 목표 <small>(선플 개수)</small></label><input id="tGoal" type="number" min="1" max="9999">
             <label>학생 명단</label>
           </div>
@@ -691,7 +691,7 @@ const api = {
 
 /* 체험판: 이 기기에만 저장 */
 const demo = {
-  K: 'sunple_demo_v2',
+  K: 'sunple_demo_v3',
   db: null,
   load() { this.db = store.get(this.K, null); },
   save() { try { store.set(this.K, this.db); } catch { throw new Error('체험판 저장 공간이 꽉 찼어요. 오래된 글을 지워 주세요.'); } },
@@ -699,7 +699,7 @@ const demo = {
     this.load(); if (this.db) return;
     const names = ['김민서','박지훈','이서연','최도윤','정하윤','강시우','조지아','윤서준','장예린','임주원','한지호','오수아','서은우','신하린','권도현','황채원','안시윤','송유준','류다인','홍건우'];
     this.db = {
-      classes: { GH0404: { code:'GH0404', name:'사랑가득반', goal:100, roster: names.map((n,i)=>({num:i+1,name:n})), avatars:{}, pin:'0000' } },
+      classes: { SUN123: { code:'SUN123', name:'햇살반', goal:100, roster: names.map((n,i)=>({num:i+1,name:n})), avatars:{}, pin:'0000' } },
       posts: [], images: {},
     };
     const samples = [
@@ -712,7 +712,7 @@ const demo = {
       const id = 'demo' + i; const nm = num ? names[num - 1] : '선생님';
       const im = this.fakeShot(cmt);
       this.db.images[id] = { full: im, thumb: im };
-      this.db.posts.push({ id, code:'GH0404', num, name:nm, url:'https://www.youtube.com/', vid:'', title:'(예시) 유튜브 영상', note, hearts:h, fam:f, created: Date.now() - (i+1) * 3600e3 * 5 });
+      this.db.posts.push({ id, code:'SUN123', num, name:nm, url:'https://www.youtube.com/', vid:'', title:'(예시) 유튜브 영상', note, hearts:h, fam:f, created: Date.now() - (i+1) * 3600e3 * 5 });
     });
     this.save();
   },
@@ -763,7 +763,7 @@ const demo = {
       const code = (p[1] || '').toUpperCase(); const c = db.classes[code];
       c || fail('학급 코드를 찾을 수 없어요.');
       if (p.length === 2 && method === 'GET') return pubC(c);
-      if (p[2] === 'teacher') return isT(c) ? pubC(c) : fail('비밀번호가 맞지 않아요.' + (code === 'GH0404' ? ' (체험판: 0000)' : ''));
+      if (p[2] === 'teacher') return isT(c) ? pubC(c) : fail('비밀번호가 맞지 않아요.' + (code === 'SUN123' ? ' (체험판: 0000)' : ''));
       if (p.length === 2 && method === 'PUT') {
         isT(c) || fail('선생님 비밀번호가 필요해요.');
         c.name = body.name || c.name; c.goal = +body.goal || 100;
@@ -1378,12 +1378,12 @@ $('#openTeacher').onclick = () => {
     <form class="tform" data-f="in">
       <label>학급 코드</label><input data-code style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" value="${esc(($('#codeIn').value || '').toUpperCase())}">
       <label>선생님 비밀번호</label><input type="password" data-pin autocomplete="current-password">
-      ${api.mode === 'demo' ? '<small>체험판: 학급 코드 GH0404 · 비밀번호 0000</small>' : ''}
+      ${api.mode === 'demo' ? '<small>체험판: 학급 코드 SUN123 · 비밀번호 0000</small>' : ''}
       <button class="pbtn pink" type="submit">들어가기</button>
     </form>
     <form class="tform hidden" data-f="new">
-      <label>학급 이름</label><input data-name maxlength="30" placeholder="예) 사랑가득반">
-      <label>원하는 학급 코드 <small>(비우면 자동으로 만들어요 · 영어·숫자 4~12자)</small></label><input data-code style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" placeholder="예) GH0404">
+      <label>학급 이름</label><input data-name maxlength="30" placeholder="예) 햇살반">
+      <label>원하는 학급 코드 <small>(비우면 자동으로 만들어요 · 영어·숫자 4~12자)</small></label><input data-code style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" placeholder="예) SUN123">
       <label>선생님 비밀번호 <small>(4자리 이상 · 관리실에 들어올 때 써요)</small></label><input type="password" data-pin autocomplete="new-password">
       <label>비밀번호 한 번 더</label><input type="password" data-pin2 autocomplete="new-password">
       <button class="pbtn pink" type="submit">학급 만들기</button>
