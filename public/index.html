@@ -575,7 +575,10 @@ body:not(.parent) .parent-only{display:none!important}
     </div>
     <p class="hint" style="margin:-4px 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="student-only">친구의 선플을 읽고 <b>💗 하트</b>로 칭찬해 주세요. 사진을 누르면 크게 볼 수 있어요.</span><span class="parent-only">아이들이 쓴 따뜻한 댓글이에요. 우리 아이 선플은 유튜브에 대신 달아 주시고, <b>💜 가족 응원</b>으로 칭찬해 주세요!</span>
       <button class="pbtn sm gold" id="guideBtn" type="button"><img src="img/heart_chat.webp" alt="">댓글 쓰는 법</button></p>
-    <div class="ex-wrap" id="exWall"></div>
+    <details class="exfold hidden" id="exFoldWall">
+      <summary><img src="img/c_teacher.webp" alt="">📌 선생님 예시 보기 <span>눌러서 펼치기</span></summary>
+      <div class="ex-wrap" id="exWall" style="margin:12px 0 0"></div>
+    </details>
     <div class="wall" id="wall"></div>
   </main>
 
@@ -1280,7 +1283,7 @@ async function refresh() {
   renderWall(); renderMine(); renderRank(); updateStats();
   applyMode(); bindGuide($('#guideUp'));
   ['#exWall', '#exUp'].forEach(id => { const b = $(id); b.innerHTML = ''; if (S.example) b.appendChild(card(S.example)); });
-  $('#exFold').classList.toggle('hidden', !S.example);
+  $('#exFold').classList.toggle('hidden', !S.example); $('#exFoldWall').classList.toggle('hidden', !S.example);
 }
 $('#guideBtn').onclick = () => {
   const m = modal('<div class="guide" style="margin:0;box-shadow:none;border:none;padding:0;text-align:left"></div><div class="acts" style="margin-top:14px"><button class="pbtn pink" data-close>알겠어요!</button></div>', 'wide');
@@ -1742,8 +1745,9 @@ async function tPosts() {
     const r = document.createElement('div'); r.className = 'trow';
     r.innerHTML = `${p.img === 0 ? '<img src="img/heart_chat.webp" alt="" style="object-fit:contain;background:#FFF0F6">' : `<img src="${api.img(p, 'thumb')}" alt="" style="cursor:zoom-in">`}<div class="tx"><b>${p.num}번 ${esc(p.name)} · ${ago(p.created)}${p.edited ? ' · 수정됨' : ''}</b>
       <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title || p.url)}</a><div>💗 ${p.hearts} · 🏠 ${p.fam}${(T.cls && T.cls.mode === 'self') ? '' : (p.posted ? ' · ✅ 댓글 달림' : ' · ⏳ 부모님 확인 전')}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
-      <span style="display:flex;flex-direction:column;gap:6px"><button class="pbtn sm" data-e>✏️ 고치기</button><button class="pbtn sm" data-d><img src="img/trash.webp" alt="">지우기</button></span>`;
+      <span style="display:flex;flex-direction:column;gap:6px"><button class="pbtn sm ${S.liked.has('t:' + p.id) ? 'pink' : ''}" data-th>💗 하트</button><button class="pbtn sm" data-e>✏️ 고치기</button><button class="pbtn sm" data-d><img src="img/trash.webp" alt="">지우기</button></span>`;
     if (p.img !== 0) $('img', r).onclick = () => { const lb = $('#lightbox'); $('img', lb).src = api.img(p, 'full'); lb.classList.remove('hidden'); };
+    $('[data-th]', r).onclick = (e) => teacherHeart(p, e.currentTarget, tPosts);
     $('[data-e]', r).onclick = () => openEdit(p, { teacher: true, done: tPosts });
     $('[data-d]', r).onclick = async () => {
       if (!await ask(`${p.num}번 ${esc(p.name)}의 선플을 지울까요?`, '지우기')) return;
@@ -1751,6 +1755,16 @@ async function tPosts() {
     };
     box.appendChild(r);
   });
+}
+/* 선생님 하트 (친구 하트에 함께 쌓여요) */
+async function teacherHeart(p, btn, after) {
+  const key = 't:' + p.id;
+  if (S.liked.has(key)) { toast('이미 하트를 보냈어요 💗'); return; }
+  try {
+    const r = await api.req('POST', `posts/${p.id}/heart`, { from: 'teacher' });
+    p.hearts = r.hearts; S.liked.add(key); saveLiked(); plusOne(btn, '+1 💗');
+    toast(`${p.num}번 ${p.name}에게 선생님 하트를 보냈어요!`); setTimeout(() => after && after(), 450);
+  } catch (e) { toast(e.message); }
 }
 /* 학생별 선플 정리 */
 let sumFilter = 'all', sumOpen = new Set();
@@ -1802,12 +1816,13 @@ function renderSum() {
         <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title || (linkInfo(p.url) || { name: '링크' }).name)}</a>
         ${par ? (p.posted ? '<span class="badge ok">✅ 댓글 달림</span>' : '<span class="badge wt">⏳ 확인 전</span>') : ''}
         <span>💗 ${p.hearts} · 💜 ${p.fam}</span>
-        <span class="sp"><button class="pbtn sm" data-e type="button">✏️ 고치기</button><button class="pbtn sm" data-d type="button">지우기</button></span></div>
+        <span class="sp"><button class="pbtn sm ${S.liked.has('t:' + p.id) ? 'pink' : ''}" data-th type="button">💗 하트${S.liked.has('t:' + p.id) ? ' 보냄' : ''}</button><button class="pbtn sm" data-e type="button">✏️ 고치기</button><button class="pbtn sm" data-d type="button">지우기</button></span></div>
         <div class="txt">${esc(p.note || '(선플 내용 없음)')}</div></div>`).join('')}</td></tr>` : ''}`).join('')
     : `<tr><td colspan="${cols}" style="padding:24px;color:var(--ink2)">해당하는 학생이 없어요.</td></tr>`);
   $$('#sumTbl tr.row').forEach(tr => tr.onclick = () => { const n = +tr.dataset.n; if (!rows.find(r => r.num === n).n) return; sumOpen.has(n) ? sumOpen.delete(n) : sumOpen.add(n); renderSum(); });
   $$('#sumTbl .dpost').forEach(d => {
     const p = (T.posts || []).find(x => x.id === d.dataset.id);
+    $('[data-th]', d).onclick = (e) => { e.stopPropagation(); teacherHeart(p, e.currentTarget, renderSum); };
     $('[data-e]', d).onclick = (e) => { e.stopPropagation(); openEdit(p, { teacher: true, done: tPosts }); };
     $('[data-d]', d).onclick = async (e) => {
       e.stopPropagation();
