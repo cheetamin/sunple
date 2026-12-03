@@ -47,6 +47,7 @@ const pub = (row) => ({
   code: row.code, name: row.name, goal: row.goal,
   roster: JSON.parse(row.roster || '[]'), avatars: JSON.parse(row.avatars || '{}'),
   guide: row.guide || '',
+  mode: row.mode === 'self' ? 'self' : 'parent',
 });
 
 async function isTeacher(env, req, row) {
@@ -77,24 +78,25 @@ function randomCode() {
   return L[r[0] % 24] + L[r[1] % 24] + String(r[2] % 10) + String(r[3] % 10) + String(r[4] % 10) + String(r[5] % 10);
 }
 
-async function savePost(env, { code, num, name, url, note, img, thumb }) {
+async function savePost(env, { code, num, name, url, note, img, thumb, imgOptional, noteRequired }) {
   const vid = parseYouTube(url);
   if (!vid) throw new Error('유튜브 영상 주소가 올바르지 않아요.');
   const full = String(img || ''), th = String(thumb || '');
-  if (!IMG_RE.test(full) || !IMG_RE.test(th)) throw new Error('댓글 캡처 사진을 올려 주세요.');
-  if (full.length > MAX_FULL || th.length > MAX_THUMB) throw new Error('사진이 너무 커요.');
+  const hasImg = IMG_RE.test(full) && IMG_RE.test(th);
+  if (!hasImg && !imgOptional) throw new Error('댓글 캡처 사진을 올려 주세요.');
+  if (hasImg && (full.length > MAX_FULL || th.length > MAX_THUMB)) throw new Error('사진이 너무 커요.');
+  if (noteRequired && String(note || '').trim().length < 10) throw new Error('내가 쓴 선플을 10자 이상 써 주세요.');
   const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
   const title = await ytTitle(vid);
   const created = Date.now();
-  const clean = String(note || '').trim().slice(0, 200);
+  const clean = String(note || '').trim().slice(0, 400);
   const link = 'https://www.youtube.com/watch?v=' + vid;
-  await env.DB.batch([
-    env.DB.prepare('INSERT INTO images (id, full, thumb) VALUES (?, ?, ?)').bind(id, full, th),
-    env.DB.prepare(
-      'INSERT INTO posts (id, code, num, name, url, vid, title, note, hearts, fam, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)'
-    ).bind(id, code, num, name, link, vid, title, clean, created),
-  ]);
-  return { id, code, num, name, url: link, vid, title, note: clean, hearts: 0, fam: 0, created };
+  const ops = [env.DB.prepare(
+    'INSERT INTO posts (id, code, num, name, url, vid, title, note, hearts, fam, posted, img, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?)'
+  ).bind(id, code, num, name, link, vid, title, clean, hasImg ? 1 : 0, created)];
+  if (hasImg) ops.unshift(env.DB.prepare('INSERT INTO images (id, full, thumb) VALUES (?, ?, ?)').bind(id, full, th));
+  await env.DB.batch(ops);
+  return { id, code, num, name, url: link, vid, title, note: clean, hearts: 0, fam: 0, posted: 0, img: hasImg ? 1 : 0, created };
 }
 
 // 처음 실행될 때 표가 없으면 스스로 만들어요 (schema.sql과 같은 내용)
@@ -106,9 +108,18 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS surveys (id TEXT PRIMARY KEY, code TEXT NOT NULL, role TEXT NOT NULL, num INTEGER NOT NULL, name TEXT NOT NULL DEFAULT '', answers TEXT NOT NULL, comment TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_surveys_code ON surveys(code, role)`,
 ];
+// 나중에 추가된 칸 (이미 있으면 그냥 넘어가요)
+const ALTERS = [
+  `ALTER TABLE classes ADD COLUMN mode TEXT NOT NULL DEFAULT 'parent'`,
+  `ALTER TABLE posts ADD COLUMN posted INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE posts ADD COLUMN img INTEGER NOT NULL DEFAULT 1`,
+];
 let schemaReady = null;
 function ensureSchema(env) {
-  if (!schemaReady) schemaReady = env.DB.batch(SCHEMA.map((q) => env.DB.prepare(q))).catch((e) => { schemaReady = null; throw e; });
+  if (!schemaReady) schemaReady = (async () => {
+    await env.DB.batch(SCHEMA.map((q) => env.DB.prepare(q)));
+    for (const q of ALTERS) { try { await env.DB.prepare(q).run(); } catch {} }
+  })().catch((e) => { schemaReady = null; throw e; });
   return schemaReady;
 }
 
@@ -140,8 +151,8 @@ export default {
           for (let i = 0; i < 20; i++) { code = randomCode(); if (!(await getRow(env, code))) break; }
         }
         const goal = Math.max(1, Math.min(9999, parseInt(b.goal, 10) || 100));
-        await env.DB.prepare('INSERT INTO classes (code, name, goal, roster, avatars, pin, updated) VALUES (?, ?, ?, ?, ?, ?, ?)')
-          .bind(code, name, goal, '[]', '{}', await pinHash(code, pin), Date.now()).run();
+        await env.DB.prepare('INSERT INTO classes (code, name, goal, roster, avatars, pin, mode, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(code, name, goal, '[]', '{}', await pinHash(code, pin), b.mode === 'self' ? 'self' : 'parent', Date.now()).run();
         return json(pub(await getRow(env, code)));
       }
 
@@ -156,6 +167,17 @@ export default {
         return new Response(bin, {
           headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable' },
         });
+      }
+
+      // 부모님이 유튜브에 달았어요
+      if (parts[1] === 'posts' && parts[2] && parts[3] === 'posted' && method === 'POST') {
+        const body = await req.json().catch(() => ({}));
+        const post = await env.DB.prepare('SELECT num FROM posts WHERE id = ?').bind(parts[2]).first();
+        if (!post) return err('글을 찾을 수 없어요.', 404);
+        if (post.num !== parseInt(body.num, 10)) return err('우리 아이 선플만 표시할 수 있어요.', 403);
+        const t = Date.now();
+        await env.DB.prepare('UPDATE posts SET posted = ? WHERE id = ?').bind(t, parts[2]).run();
+        return json({ ok: true, posted: t });
       }
 
       // 하트 (친구/가족)
@@ -200,8 +222,8 @@ export default {
             if (String(b.newPin).length < 4) return err('새 비밀번호는 4자리 이상이에요.');
             pinSql = await pinHash(code, String(b.newPin));
           }
-          await env.DB.prepare('UPDATE classes SET name = ?, goal = ?, roster = ?, pin = ?, guide = ?, updated = ? WHERE code = ?')
-            .bind(name, goal, JSON.stringify(roster), pinSql, guide, Date.now(), code).run();
+          await env.DB.prepare('UPDATE classes SET name = ?, goal = ?, roster = ?, pin = ?, guide = ?, mode = ?, updated = ? WHERE code = ?')
+            .bind(name, goal, JSON.stringify(roster), pinSql, guide, b.mode === 'self' ? 'self' : (b.mode === 'parent' ? 'parent' : (row.mode || 'parent')), Date.now(), code).run();
           return json(pub(await getRow(env, code)));
         }
 
@@ -224,7 +246,7 @@ export default {
           const { results: old } = await env.DB.prepare('SELECT id FROM posts WHERE code = ? AND num = 0').bind(code).all();
           const b = method === 'PUT' ? await req.json() : null;
           let made = null;
-          if (b) made = await savePost(env, { code, num: 0, name: '선생님', url: b.url, note: b.note, img: b.img, thumb: b.thumb });
+          if (b) made = await savePost(env, { code, num: 0, name: '선생님', url: b.url, note: b.note, img: b.img, thumb: b.thumb, imgOptional: row.mode !== 'self' });
           if (old.length) {
             await env.DB.batch(old.flatMap((o) => [
               env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(o.id),
@@ -278,7 +300,8 @@ export default {
             const num = parseInt(b.num, 10);
             const st = JSON.parse(row.roster).find((s) => s.num === num);
             if (!st) return err('명단에 없는 번호예요.');
-            return json(await savePost(env, { code, num, name: st.name, url: b.url, note: b.note, img: b.img, thumb: b.thumb }));
+            const par = row.mode !== 'self';
+            return json(await savePost(env, { code, num, name: st.name, url: b.url, note: b.note, img: b.img, thumb: b.thumb, imgOptional: par, noteRequired: par }));
           }
           // 지우기 (본인 또는 선생님)
           if (parts.length === 5 && method === 'DELETE') {

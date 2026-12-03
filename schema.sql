@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS classes (
   avatars TEXT NOT NULL DEFAULT '{}',
   pin     TEXT NOT NULL DEFAULT '',
   guide   TEXT NOT NULL DEFAULT '',
+  mode    TEXT NOT NULL DEFAULT 'parent',  -- parent: 부모님이 대신 댓글 / self: 학생이 직접
   updated INTEGER NOT NULL DEFAULT 0
 );
 
@@ -21,6 +22,8 @@ CREATE TABLE IF NOT EXISTS posts (
   note     TEXT NOT NULL DEFAULT '',
   hearts   INTEGER NOT NULL DEFAULT 0,
   fam      INTEGER NOT NULL DEFAULT 0,
+  posted   INTEGER NOT NULL DEFAULT 0,   -- 부모님이 유튜브에 단 시각
+  img      INTEGER NOT NULL DEFAULT 1,   -- 캡처 사진 있음
   created  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_posts_code ON posts(code, created);
