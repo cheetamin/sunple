@@ -185,7 +185,7 @@ export default {
       const parts = p.split('/').filter(Boolean); // ['api', ...]
       const method = req.method;
 
-      if (parts[1] === 'ping') return json({ ok: true });
+      if (parts[1] === 'ping') return json({ ok: true, neisKey: !!env.NEIS_API_KEY });
 
       // 전국 학교 검색
       if (parts[1] === 'schools' && method === 'GET') {
