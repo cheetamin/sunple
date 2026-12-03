@@ -141,7 +141,30 @@ const ALTERS = [
   `ALTER TABLE posts ADD COLUMN posted INTEGER NOT NULL DEFAULT 0`,
   `ALTER TABLE posts ADD COLUMN img INTEGER NOT NULL DEFAULT 1`,
   `ALTER TABLE posts ADD COLUMN edited INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE classes ADD COLUMN school TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE classes ADD COLUMN school_code TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE classes ADD COLUMN office TEXT NOT NULL DEFAULT ''`,
 ];
+
+// 나이스 교육정보 개방 포털 — 학교 검색 (인증키 NEIS_API_KEY는 선택, 없으면 결과가 5개까지라 시·도로 좁혀 찾아요)
+const OFFICES = ['B10','C10','D10','E10','F10','G10','H10','I10','J10','K10','M10','N10','P10','Q10','R10','S10','T10'];
+const KIND_ORDER = { 초등학교: 0, 중학교: 1, 고등학교: 2 };
+async function neisSearch(env, q, office, kind) {
+  const off = OFFICES.includes(office) ? office : '';
+  const knd = ['초등학교', '중학교', '고등학교'].includes(kind) ? kind : '';
+  const base = env.NEIS_BASE || 'https://open.neis.go.kr/hub/schoolInfo';
+  const url = `${base}?Type=json&pIndex=1&pSize=100&SCHUL_NM=${encodeURIComponent(q)}${off ? `&ATPT_OFCDC_SC_CODE=${off}` : ''}${knd ? `&SCHUL_KND_SC_NM=${encodeURIComponent(knd)}` : ''}${env.NEIS_API_KEY ? `&KEY=${encodeURIComponent(env.NEIS_API_KEY)}` : ''}`;
+  const r = await fetch(url, { cf: { cacheTtl: 21600 } });
+  if (!r.ok) throw new Error('학교 검색 서버에 연결할 수 없어요.');
+  const j = await r.json();
+  if (j.RESULT && j.RESULT.CODE === 'INFO-200') return [];
+  if (j.RESULT && j.RESULT.CODE !== 'INFO-000') throw new Error('학교 검색 중 문제가 생겼어요.');
+  const rows = (j.schoolInfo && j.schoolInfo[1] && j.schoolInfo[1].row) || [];
+  return rows.map((x) => ({ name: x.SCHUL_NM, code: x.SD_SCHUL_CODE, officeCode: x.ATPT_OFCDC_SC_CODE, office: x.ATPT_OFCDC_SC_NM,
+    kind: x.SCHUL_KND_SC_NM, region: x.LCTN_SC_NM, address: (x.ORG_RDNMA || '').trim() }))
+    .sort((a, b) => (KIND_ORDER[a.kind] ?? 9) - (KIND_ORDER[b.kind] ?? 9) || a.name.localeCompare(b.name, 'ko'));
+}
+const cleanSchool = (b) => ({ school: String(b.school || '').trim().slice(0, 40), school_code: String(b.schoolCode || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 12), office: String(b.office || '').trim().slice(0, 20) });
 let schemaReady = null;
 function ensureSchema(env) {
   if (!schemaReady) schemaReady = (async () => {
@@ -164,23 +187,32 @@ export default {
 
       if (parts[1] === 'ping') return json({ ok: true });
 
+      // 전국 학교 검색
+      if (parts[1] === 'schools' && method === 'GET') {
+        const q = (url.searchParams.get('q') || '').trim();
+        if (q.length < 2) return err('학교 이름을 2글자 이상 적어 주세요.');
+        try { return json(await neisSearch(env, q.slice(0, 30), url.searchParams.get('office') || '', url.searchParams.get('kind') || '')); }
+        catch (e) { return err(e.message || '학교 검색 중 문제가 생겼어요.', 502); }
+      }
+
       // 전체 관리자
       if (parts[1] === 'admin') {
         if (!(await isAdmin(env, req))) return err('관리자 비밀번호가 맞지 않아요.', 401);
         if (parts[2] === 'login' && method === 'POST') return json({ ok: true });
         if (parts[2] === 'overview' && method === 'GET') {
-          const { results: cls } = await env.DB.prepare('SELECT code, name, goal, roster, mode, updated FROM classes ORDER BY code').all();
+          const { results: cls } = await env.DB.prepare('SELECT code, name, goal, roster, mode, school, office, updated FROM classes ORDER BY school, code').all();
           const { results: ps } = await env.DB.prepare('SELECT code, num, COUNT(*) AS n, SUM(CASE WHEN posted > 0 THEN 1 ELSE 0 END) AS done, MIN(created) AS first, MAX(created) AS last FROM posts WHERE num > 0 GROUP BY code, num').all();
           const { results: sv } = await env.DB.prepare('SELECT code, role, num, answers, comment, created FROM surveys ORDER BY created DESC').all();
           const classes = cls.map((c) => {
             const mine = ps.filter((p) => p.code === c.code);
-            return { code: c.code, name: c.name, goal: c.goal, mode: c.mode || 'parent', students: JSON.parse(c.roster || '[]').length,
+            return { code: c.code, name: c.name, school: c.school || '', office: c.office || '', goal: c.goal, mode: c.mode || 'parent', students: JSON.parse(c.roster || '[]').length,
               posts: mine.reduce((a, p) => a + p.n, 0), joined: mine.length, done: mine.reduce((a, p) => a + (p.done || 0), 0),
               first: mine.reduce((a, p) => Math.min(a, p.first), Infinity), last: mine.reduce((a, p) => Math.max(a, p.last), 0) };
           }).map((c) => ({ ...c, first: Number.isFinite(c.first) ? c.first : 0 }));
           const names = Object.fromEntries(cls.map((c) => [c.code, c.name]));
+          const schools = Object.fromEntries(cls.map((c) => [c.code, c.school || '']));
           // 개인정보 보호: 학생 이름 없이 학급·번호만
-          const surveys = sv.map((r) => ({ code: r.code, className: names[r.code] || '', role: r.role, num: r.num, answers: JSON.parse(r.answers), comment: r.comment, created: r.created }));
+          const surveys = sv.map((r) => ({ code: r.code, className: names[r.code] || '', school: schools[r.code] || '', role: r.role, num: r.num, answers: JSON.parse(r.answers), comment: r.comment, created: r.created }));
           return json({ classes, surveys });
         }
         return err('없는 주소예요.', 404);
@@ -201,8 +233,10 @@ export default {
           for (let i = 0; i < 20; i++) { code = randomCode(); if (!(await getRow(env, code))) break; }
         }
         const goal = Math.max(1, Math.min(9999, parseInt(b.goal, 10) || 100));
-        await env.DB.prepare('INSERT INTO classes (code, name, goal, roster, avatars, pin, mode, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(code, name, goal, '[]', '{}', await pinHash(code, pin), b.mode === 'self' ? 'self' : 'parent', Date.now()).run();
+        const sc = cleanSchool(b);
+        if (!sc.school) return err('학교를 검색해서 골라 주세요.');
+        await env.DB.prepare('INSERT INTO classes (code, name, goal, roster, avatars, pin, mode, school, school_code, office, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(code, name, goal, '[]', '{}', await pinHash(code, pin), b.mode === 'self' ? 'self' : 'parent', sc.school, sc.school_code, sc.office, Date.now()).run();
         return json(pub(await getRow(env, code)));
       }
 
@@ -251,7 +285,7 @@ export default {
         // 선생님 비밀번호 확인
         if (parts[3] === 'teacher' && method === 'POST') {
           if (!row) return notFound();
-          return (await isTeacher(env, req, row)) ? json(pub(row)) : err('비밀번호가 맞지 않아요.', 401);
+          return (await isTeacher(env, req, row)) ? json({ ...pub(row), school: row.school || '', schoolCode: row.school_code || '', office: row.office || '' }) : err('비밀번호가 맞지 않아요.', 401);
         }
 
         // 학급 설정 저장
@@ -267,14 +301,16 @@ export default {
           const name = String(b.name || row.name).trim().slice(0, 30);
           const goal = Math.max(1, Math.min(9999, parseInt(b.goal, 10) || 100));
           const guide = String(b.guide ?? row.guide ?? '').slice(0, 1000);
+          const sc = b.school ? cleanSchool(b) : { school: row.school || '', school_code: row.school_code || '', office: row.office || '' };
           let pinSql = row.pin;
           if (b.newPin) {
             if (String(b.newPin).length < 4) return err('새 비밀번호는 4자리 이상이에요.');
             pinSql = await pinHash(code, String(b.newPin));
           }
-          await env.DB.prepare('UPDATE classes SET name = ?, goal = ?, roster = ?, pin = ?, guide = ?, mode = ?, updated = ? WHERE code = ?')
-            .bind(name, goal, JSON.stringify(roster), pinSql, guide, b.mode === 'self' ? 'self' : (b.mode === 'parent' ? 'parent' : (row.mode || 'parent')), Date.now(), code).run();
-          return json(pub(await getRow(env, code)));
+          await env.DB.prepare('UPDATE classes SET name = ?, goal = ?, roster = ?, pin = ?, guide = ?, mode = ?, school = ?, school_code = ?, office = ?, updated = ? WHERE code = ?')
+            .bind(name, goal, JSON.stringify(roster), pinSql, guide, b.mode === 'self' ? 'self' : (b.mode === 'parent' ? 'parent' : (row.mode || 'parent')), sc.school, sc.school_code, sc.office, Date.now(), code).run();
+          const nr = await getRow(env, code);
+          return json({ ...pub(nr), school: nr.school || '', schoolCode: nr.school_code || '', office: nr.office || '' });
         }
 
         // 내 캐릭터 바꾸기

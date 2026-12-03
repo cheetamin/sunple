@@ -490,6 +490,15 @@ body:not(.parent) .parent-only{display:none!important}
 .dpost .txt{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6;margin-top:6px}
 .badge{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px}
 .badge.ok{background:#DDF7EE;color:#14805F}.badge.wt{background:#FFF3C4;color:#8A5A00}.badge.no{background:#F3E6F8;color:var(--ink2)}
+.sch{display:flex;flex-direction:column;gap:6px}
+.sch .row{display:flex;gap:6px}
+.sch select{border:3px solid var(--line);border-radius:12px;padding:0 8px;font-family:var(--body);font-size:15px;font-weight:700;background:#fff;flex:0 0 96px}
+.sch .res{max-height:200px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.sch .res button{text-align:left;border:2px solid #EBD3E3;background:#fff;border-radius:10px;padding:7px 10px;font-size:14px;cursor:pointer}
+.sch .res button:hover{background:#FFF0F6;border-color:var(--pink)}
+.sch .res small{display:block;color:var(--ink2);font-size:12px}
+.sch .picked{background:#DDF7EE;border:2px solid #9FE0C9;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:800;color:#14805F;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.sch .picked small{display:block;font-weight:600;color:var(--ink2)}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -714,6 +723,7 @@ body:not(.parent) .parent-only{display:none!important}
         <div class="tcard">
           <h3><img src="img/gear.webp" alt="">학급 설정</h3>
           <div class="tform">
+            <label>학교</label><div id="tSch"></div>
             <label for="tName">학급 이름</label><input id="tName" maxlength="30" placeholder="예) 햇살반">
             <label for="tGoal">우리 반 공동 목표 <small>(선플 개수)</small></label><input id="tGoal" type="number" min="1" max="9999">
             <label>댓글은 누가 다나요? <small>(유튜브·소셜 미디어)</small></label>
@@ -918,7 +928,7 @@ const demo = {
     this.load(); if (this.db) return;
     const names = ['김민서','박지훈','이서연','최도윤','정하윤','강시우','조지아','윤서준','장예린','임주원','한지호','오수아','서은우','신하린','권도현','황채원','안시윤','송유준','류다인','홍건우'];
     this.db = {
-      classes: { SUN123: { code:'SUN123', name:'햇살반', goal:100, mode:'parent', roster: names.map((n,i)=>({num:i+1,name:n})), avatars:{}, pin:'0000' } },
+      classes: { SUN123: { code:'SUN123', name:'햇살반', goal:100, mode:'parent', school:'햇살초등학교', office:'체험교육청', roster: names.map((n,i)=>({num:i+1,name:n})), avatars:{}, pin:'0000' } },
       posts: [], images: {},
     };
     const samples = [
@@ -966,12 +976,17 @@ const demo = {
       return post;
     };
     const delPost = (i) => { delete db.images[db.posts[i].id]; db.posts.splice(i, 1); };
+    if (p[0] === 'schools') {
+      const q = (qs.get('q') || '').trim();
+      return ['햇살초등학교', '달빛초등학교', '무지개초등학교', '별빛초등학교', '새싹초등학교'].filter(n => n.includes(q.replace(/초$/, '')) || q.includes(n.slice(0, 2)))
+        .map((n, i) => ({ name: n, code: '99' + i, officeCode: 'S10', office: '체험교육청', kind: '초등학교', region: '체험', address: '체험시 선플로 ' + (i + 1) }));
+    }
     if (p[0] === 'admin') {
       (api.adminCode === 'SUN123' && api.adminPin === (db.classes.SUN123 || {}).pin) || fail('관리자 비밀번호가 맞지 않아요. (체험판: SUN123 / 0000)');
       if (p[1] === 'login') return { ok: true };
       if (p[1] === 'overview') {
         const classes = Object.values(db.classes).map(c => { const ps = db.posts.filter(x => x.code === c.code && x.num > 0);
-          return { code: c.code, name: c.name, goal: c.goal, mode: c.mode || 'parent', students: c.roster.length, posts: ps.length, joined: new Set(ps.map(x => x.num)).size, done: ps.filter(x => x.posted).length, last: ps.reduce((a, x) => Math.max(a, x.created), 0) }; });
+          return { code: c.code, name: c.name, school: c.school || '', office: c.office || '', goal: c.goal, mode: c.mode || 'parent', students: c.roster.length, posts: ps.length, joined: new Set(ps.map(x => x.num)).size, done: ps.filter(x => x.posted).length, last: ps.reduce((a, x) => Math.max(a, x.created), 0) }; });
         const surveys = Object.values(db.surveys || {}).map(r => ({ code: r.code, className: (db.classes[r.code] || {}).name || '', role: r.role, num: r.num, answers: r.answers, comment: r.comment, created: r.created }));
         return { classes, surveys };
       }
@@ -982,7 +997,8 @@ const demo = {
       let code = (body.code || '').trim().toUpperCase();
       if (code) { /^[A-Z0-9]{4,12}$/.test(code) || fail('학급 코드는 영어·숫자 4~12자로 정해 주세요.'); db.classes[code] && fail('이미 있는 학급 코드예요. 다른 코드로 정해 주세요.'); }
       else do { code = 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0] + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0] + String(Math.random() * 10000 | 0).padStart(4, '0'); } while (db.classes[code]);
-      db.classes[code] = { code, name, goal: +body.goal || 100, mode: 'parent', roster: [], avatars: {}, pin: body.pin };
+      (body.school || '').trim() || fail('학교를 검색해서 골라 주세요.');
+      db.classes[code] = { code, name, goal: +body.goal || 100, mode: 'parent', roster: [], avatars: {}, pin: body.pin, school: body.school, schoolCode: body.schoolCode || '', office: body.office || '' };
       this.save(); return pubC(db.classes[code]);
     }
     if (p[0] === 'posts' && p[2] === 'posted') {
@@ -999,10 +1015,10 @@ const demo = {
       const code = (p[1] || '').toUpperCase(); const c = db.classes[code];
       c || fail('학급 코드를 찾을 수 없어요.');
       if (p.length === 2 && method === 'GET') return pubC(c);
-      if (p[2] === 'teacher') return isT(c) ? pubC(c) : fail('비밀번호가 맞지 않아요.' + (code === 'SUN123' ? ' (체험판: 0000)' : ''));
+      if (p[2] === 'teacher') return isT(c) ? { ...pubC(c), school: c.school || '', schoolCode: c.schoolCode || '', office: c.office || '' } : fail('비밀번호가 맞지 않아요.' + (code === 'SUN123' ? ' (체험판: 0000)' : ''));
       if (p.length === 2 && method === 'PUT') {
         isT(c) || fail('선생님 비밀번호가 필요해요.');
-        c.name = body.name || c.name; c.goal = +body.goal || 100; c.mode = body.mode === 'self' ? 'self' : 'parent';
+        c.name = body.name || c.name; c.goal = +body.goal || 100; if (body.school) { c.school = body.school; c.schoolCode = body.schoolCode || ''; c.office = body.office || ''; } c.mode = body.mode === 'self' ? 'self' : 'parent';
         c.roster = body.roster.filter(s => s.num > 0 && s.name).sort((a, b) => a.num - b.num);
         if (body.newPin) { body.newPin.length >= 4 || fail('새 비밀번호는 4자리 이상이에요.'); c.pin = body.newPin; }
         this.save(); return pubC(c);
@@ -1710,6 +1726,41 @@ $('#svCopy').onclick = async () => {
   if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n'))) toast(`${C.who} 응답 ${list.length}개를 복사했어요! 엑셀에 붙여 넣어 주세요.`);
 };
 
+/* ---------- 전국 학교 검색 (나이스) ---------- */
+const OFFICES = [['', '전체'], ['B10', '서울'], ['C10', '부산'], ['D10', '대구'], ['E10', '인천'], ['F10', '광주'], ['G10', '대전'], ['H10', '울산'], ['I10', '세종'],
+  ['J10', '경기'], ['K10', '강원'], ['M10', '충북'], ['N10', '충남'], ['P10', '전북'], ['Q10', '전남'], ['R10', '경북'], ['S10', '경남'], ['T10', '제주']];
+function schoolPicker(box, initial) {
+  let picked = initial || null;
+  const draw = () => {
+    if (picked) {
+      box.innerHTML = `<div class="sch"><div class="picked"><span>🏫 ${esc(picked.school)}<small>${esc(picked.office || '')}</small></span><button class="pbtn sm" type="button" data-re>다시 고르기</button></div></div>`;
+      $('[data-re]', box).onclick = () => { picked = null; draw(); };
+      return;
+    }
+    box.innerHTML = `<div class="sch"><div class="row"><select data-off aria-label="시·도">${OFFICES.map(([c, n]) => `<option value="${c}">${n}</option>`).join('')}</select>
+      <input data-q placeholder="학교 이름 (예: 햇살초)" aria-label="학교 이름"><button class="pbtn sm purple" type="button" data-go>검색</button></div>
+      <div class="hint" data-st style="font-size:12px">시·도를 고르면 더 정확하게 찾을 수 있어요.</div><div class="res" data-res></div></div>`;
+    const go = async () => {
+      const q = $('[data-q]', box).value.trim(), st = $('[data-st]', box), res = $('[data-res]', box);
+      if (q.length < 2) { st.textContent = '학교 이름을 2글자 이상 적어 주세요.'; return; }
+      st.textContent = '찾는 중…'; res.innerHTML = '';
+      try {
+        const list = await api.req('GET', `schools?q=${encodeURIComponent(q)}&office=${$('[data-off]', box).value}&kind=초등학교`);
+        st.textContent = list.length ? `${list.length}개를 찾았어요. 우리 학교를 눌러 주세요.` : '찾는 학교가 없어요. 시·도나 이름을 바꿔 보세요.';
+        res.innerHTML = list.map((x, i) => `<button type="button" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.office)} · ${esc(x.address)}</small></button>`).join('');
+        $$('[data-i]', res).forEach(b => b.onclick = () => { const x = list[+b.dataset.i]; picked = { school: x.name, schoolCode: x.code, office: x.office }; draw(); });
+      } catch (e) {
+        st.innerHTML = `${esc(e.message)} <button class="pbtn sm" type="button" data-manual>직접 적기</button>`;
+        $('[data-manual]', st).onclick = () => { const v = $('[data-q]', box).value.trim(); if (v.length >= 2) { picked = { school: v, schoolCode: '', office: OFFICES.find(o => o[0] === $('[data-off]', box).value)[1] }; draw(); } };
+      }
+    };
+    $('[data-go]', box).onclick = go;
+    $('[data-q]', box).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  };
+  draw();
+  return { get: () => picked };
+}
+
 /* ---------- 교사 ---------- */
 const T = { code: '', ex: { full: null, thumb: null } };
 $('#openTeacher').onclick = () => {
@@ -1722,6 +1773,7 @@ $('#openTeacher').onclick = () => {
       <button class="pbtn pink" type="submit">들어가기</button>
     </form>
     <form class="tform hidden" data-f="new">
+      <label>학교 <small>(전국 학교 검색)</small></label><div data-sch></div>
       <label>학급 이름</label><input data-name maxlength="30" placeholder="예) 햇살반">
       <label>원하는 학급 코드 <small>(비우면 자동으로 만들어요 · 영어·숫자 4~12자)</small></label><input data-code style="text-transform:uppercase;font-family:var(--pixel)" maxlength="12" placeholder="예) SUN123">
       <label>선생님 비밀번호 <small>(4자리 이상 · 관리실에 들어올 때 써요)</small></label><input type="password" data-pin autocomplete="new-password">
@@ -1735,6 +1787,7 @@ $('#openTeacher').onclick = () => {
     forms.forEach(f => f.classList.toggle('hidden', f.dataset.f !== b.dataset.t)); msg.textContent = '';
   });
   const fin = forms[0], fnew = forms[1];
+  const newSch = schoolPicker($('[data-sch]', fnew));
   setTimeout(() => $(fin.querySelector('[data-code]').value ? '[data-f=in] [data-pin]' : '[data-f=in] [data-code]', m).focus(), 50);
   fin.onsubmit = async (e) => {
     e.preventDefault();
@@ -1748,7 +1801,8 @@ $('#openTeacher').onclick = () => {
     const pin = $('[data-pin]', fnew).value.trim();
     if (pin !== $('[data-pin2]', fnew).value.trim()) { msg.textContent = '비밀번호 두 개가 서로 달라요.'; return; }
     try {
-      const c = await api.req('POST', 'classes', { name: $('[data-name]', fnew).value.trim(), code: $('[data-code]', fnew).value.trim(), pin });
+      if (!newSch.get()) { msg.textContent = '학교를 검색해서 골라 주세요.'; return; }
+      const c = await api.req('POST', 'classes', { name: $('[data-name]', fnew).value.trim(), code: $('[data-code]', fnew).value.trim(), pin, ...newSch.get() });
       api.pin = pin; m.remove();
       const done = modal(`<img class="cel" src="img/c_cheer_girl.webp" alt=""><h3>학급을 만들었어요! 🎉</h3>
         <p>우리 반 학급 코드는</p><p class="ttl" style="font-size:44px;letter-spacing:5px;color:var(--pink);margin:0 0 10px">${esc(c.code)}</p>
@@ -1769,6 +1823,7 @@ async function tLoad() {
   $('#tMsg').textContent = '';
   const c = await api.req('POST', `class/${encodeURIComponent(T.code)}/teacher`, {});
   T.cls = c; S.cls = c;
+  T.sch = schoolPicker($('#tSch'), c.school ? { school: c.school, schoolCode: c.schoolCode, office: c.office } : null);
   $('#tName').value = c.name; $('#tGoal').value = c.goal; $$('[name=tMode]').forEach(r => r.checked = r.value === (c.mode === 'self' ? 'self' : 'parent')); $('#tGuide').value = c.guide || DEFAULT_GUIDE; $('#tNewPin').value = '';
   R = c.roster.map(s => ({ ...s })); renderRoster();
   await tPosts(); tSurveys();
@@ -2013,7 +2068,7 @@ $('#tSave').onclick = async () => {
   const newPin = $('#tNewPin').value.trim();
   const g = $('#tGuide').value.trim();
   try {
-    const c = await api.req('PUT', 'class/' + encodeURIComponent(T.code), { name: $('#tName').value.trim() || '우리 반', goal: +$('#tGoal').value || 100, mode: ($('[name=tMode]:checked') || {}).value || 'parent', roster, guide: g === DEFAULT_GUIDE ? '' : g, newPin });
+    const c = await api.req('PUT', 'class/' + encodeURIComponent(T.code), { name: $('#tName').value.trim() || '우리 반', goal: +$('#tGoal').value || 100, mode: ($('[name=tMode]:checked') || {}).value || 'parent', ...(T.sch && T.sch.get() ? T.sch.get() : {}), roster, guide: g === DEFAULT_GUIDE ? '' : g, newPin });
     if (newPin) api.pin = newPin;
     $('#tMsg').textContent = `저장했어요! 학생 ${c.roster.length}명` + (newPin ? ' · 비밀번호도 바꿨어요' : '');
     $('#tNewPin').value = ''; R = c.roster.map(s => ({ ...s })); renderRoster(); T.cls = c; S.cls = c; renderSum();
@@ -2033,7 +2088,7 @@ $('#aExit').onclick = () => { api.adminPin = ''; try { history.replaceState(null
 async function aLoad() {
   try { AD = await api.req('GET', 'admin/overview'); } catch (e) { toast(e.message); return; }
   const sel = $('#aClass'), cur = sel.value;
-  sel.innerHTML = '<option value="">모든 학급</option>' + AD.classes.map(c => `<option value="${esc(c.code)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
+  sel.innerHTML = '<option value="">모든 학급</option>' + AD.classes.map(c => `<option value="${esc(c.code)}">${c.school ? esc(c.school) + ' · ' : ''}${esc(c.name)} (${esc(c.code)})</option>`).join('');
   sel.value = cur; aRender();
 }
 $('#aClass').onchange = () => aRender();
@@ -2043,7 +2098,7 @@ function svBlock(role, list) {
   return C.qs.map((q, i) => { const avg = list.reduce((a, r) => a + (r.answers[i] || 0), 0) / list.length;
     return `<div class="row"><span>${i + 1}. ${q}</span><div class="b"><i style="width:${avg / 5 * 100}%"></i></div><b>${avg.toFixed(2)}</b></div>`; }).join('')
     + `<div class="row" style="font-weight:800"><span>전체 평균</span><div class="b"><i style="width:${list.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / list.length / 5 * 100}%"></i></div><b>${(list.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / list.length).toFixed(2)}</b></div>`
-    + list.filter(r => r.comment).map(r => `<div class="cm"><b>${esc(r.className)} ${r.num}번${role === 'parent' ? ' 학부모' : ''}</b> · ${esc(r.comment)}</div>`).join('');
+    + list.filter(r => r.comment).map(r => `<div class="cm"><b>${r.school ? esc(r.school) + ' ' : ''}${esc(r.className)} ${r.num}번${role === 'parent' ? ' 학부모' : ''}</b> · ${esc(r.comment)}</div>`).join('');
 }
 function aRender() {
   const code = $('#aClass').value;
@@ -2058,22 +2113,22 @@ function aRender() {
   $('#aSn').textContent = `(${st.length}명)`; $('#aPn').textContent = `(${pa.length}명)`;
   $('#aSv').innerHTML = svBlock('student', st); $('#aPv').innerHTML = svBlock('parent', pa);
   const avg = (l) => l.length ? (l.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / l.length).toFixed(2) : '-';
-  $('#aTbl').innerHTML = `<tr><th>학급 코드</th><th style="text-align:left">학급 이름</th><th>학생</th><th>참여</th><th>선플</th><th>공동 목표</th><th>댓글 방식</th><th>학생 응답 (평균)</th><th>학부모 응답 (평균)</th><th>마지막 선플</th></tr>`
+  $('#aTbl').innerHTML = `<tr><th style="text-align:left">학교</th><th>학급 코드</th><th style="text-align:left">학급 이름</th><th>학생</th><th>참여</th><th>선플</th><th>공동 목표</th><th>댓글 방식</th><th>학생 응답 (평균)</th><th>학부모 응답 (평균)</th><th>마지막 선플</th></tr>`
     + (AD.classes.length ? AD.classes.map(c => { const s1 = AD.surveys.filter(r => r.code === c.code && r.role === 'student'), s2 = AD.surveys.filter(r => r.code === c.code && r.role === 'parent');
-      return `<tr class="${code && code !== c.code ? 'zero' : ''}"><td>${esc(c.code)}</td><td class="nm">${esc(c.name)}</td><td>${c.students}</td><td>${c.joined}</td><td class="cnt"><b>${c.posts}</b></td><td>${c.posts} / ${c.goal}${c.posts >= c.goal ? ' 🎉' : ''}</td><td>${c.mode === 'self' ? '학생 직접' : '부모님 대신'}</td><td>${s1.length} (${avg(s1)})</td><td>${s2.length} (${avg(s2)})</td><td>${fdate(c.last)}</td></tr>`; }).join('')
-      : '<tr><td colspan="10" style="padding:20px">아직 학급이 없어요.</td></tr>');
+      return `<tr class="${code && code !== c.code ? 'zero' : ''}"><td class="nm" style="font-weight:600">${esc(c.school || '-')}</td><td>${esc(c.code)}</td><td class="nm">${esc(c.name)}</td><td>${c.students}</td><td>${c.joined}</td><td class="cnt"><b>${c.posts}</b></td><td>${c.posts} / ${c.goal}${c.posts >= c.goal ? ' 🎉' : ''}</td><td>${c.mode === 'self' ? '학생 직접' : '부모님 대신'}</td><td>${s1.length} (${avg(s1)})</td><td>${s2.length} (${avg(s2)})</td><td>${fdate(c.last)}</td></tr>`; }).join('')
+      : '<tr><td colspan="11" style="padding:20px">아직 학급이 없어요.</td></tr>');
 }
 $('#aCopy').onclick = async () => {
   const code = $('#aClass').value, sv = AD.surveys.filter(r => !code || r.code === code);
   if (!sv.length) { toast('복사할 응답이 없어요.'); return; }
-  const head = ['학급 코드', '학급 이름', '구분', '번호', ...[1, 2, 3, 4, 5].map(i => '문항' + i), '평균', '의견', '응답 날짜'];
-  const rows = sv.map(r => [r.code, r.className, r.role === 'parent' ? '학부모' : '학생', r.num, ...[0, 1, 2, 3, 4].map(i => r.answers[i] || ''), (r.answers.reduce((a, b) => a + b, 0) / r.answers.length).toFixed(2), String(r.comment || '').replace(/[\t\r\n]+/g, ' '), new Date(r.created).toLocaleDateString('ko-KR')]);
+  const head = ['학교', '학급 코드', '학급 이름', '구분', '번호', ...[1, 2, 3, 4, 5].map(i => '문항' + i), '평균', '의견', '응답 날짜'];
+  const rows = sv.map(r => [r.school || '', r.code, r.className, r.role === 'parent' ? '학부모' : '학생', r.num, ...[0, 1, 2, 3, 4].map(i => r.answers[i] || ''), (r.answers.reduce((a, b) => a + b, 0) / r.answers.length).toFixed(2), String(r.comment || '').replace(/[\t\r\n]+/g, ' '), new Date(r.created).toLocaleDateString('ko-KR')]);
   const qs = ['', '[문항 안내] 학생: ' + SURVEY.student.qs.map((q, i) => (i + 1) + '. ' + q).join(' / '), '[문항 안내] 학부모: ' + SURVEY.parent.qs.map((q, i) => (i + 1) + '. ' + q).join(' / ')];
   if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n') + '\n' + qs.join('\n'))) toast(`응답 ${sv.length}개를 복사했어요! 엑셀에 붙여 넣어 주세요.`);
 };
 $('#aCopyCls').onclick = async () => {
-  const head = ['학급 코드', '학급 이름', '학생 수', '참여 학생', '선플 수', '공동 목표', '부모님 댓글 완료', '학생 응답', '학부모 응답'];
-  const rows = AD.classes.map(c => [c.code, c.name, c.students, c.joined, c.posts, c.goal, c.done, AD.surveys.filter(r => r.code === c.code && r.role === 'student').length, AD.surveys.filter(r => r.code === c.code && r.role === 'parent').length]);
+  const head = ['학교', '시·도 교육청', '학급 코드', '학급 이름', '학생 수', '참여 학생', '선플 수', '공동 목표', '부모님 댓글 완료', '학생 응답', '학부모 응답'];
+  const rows = AD.classes.map(c => [c.school || '', c.office || '', c.code, c.name, c.students, c.joined, c.posts, c.goal, c.done, AD.surveys.filter(r => r.code === c.code && r.role === 'student').length, AD.surveys.filter(r => r.code === c.code && r.role === 'parent').length]);
   if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n'))) toast('학급별 표를 복사했어요!');
 };
 

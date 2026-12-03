@@ -7,7 +7,10 @@ CREATE TABLE IF NOT EXISTS classes (
   avatars TEXT NOT NULL DEFAULT '{}',
   pin     TEXT NOT NULL DEFAULT '',
   guide   TEXT NOT NULL DEFAULT '',
-  mode    TEXT NOT NULL DEFAULT 'parent',  -- parent: 부모님이 대신 댓글 / self: 학생이 직접
+  mode    TEXT NOT NULL DEFAULT 'parent',
+  school  TEXT NOT NULL DEFAULT '',        -- 나이스 학교 이름
+  school_code TEXT NOT NULL DEFAULT '',    -- 나이스 학교 코드
+  office  TEXT NOT NULL DEFAULT '',        -- 시·도 교육청  -- parent: 부모님이 대신 댓글 / self: 학생이 직접
   updated INTEGER NOT NULL DEFAULT 0
 );
 
@@ -48,3 +51,5 @@ CREATE TABLE IF NOT EXISTS surveys (
   created  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_surveys_code ON surveys(code, role);
+
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
