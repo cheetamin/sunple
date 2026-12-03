@@ -378,12 +378,54 @@ body:not(.parent) .parent-only{display:none!important}
 .celebrate h3{font-size:30px!important;color:var(--pink-d)}
 .celebrate .big{font-family:var(--pixel);font-size:54px;color:var(--pink);text-shadow:0 3px 0 var(--line);margin:4px 0}
 @media(prefers-reduced-motion:reduce){#musicBtn.on{animation:none}}
+/* ---------- 모션 그래픽 ---------- */
+#motion{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#login,#app,#family,#teacher{position:relative;z-index:1}
+.tw{position:absolute;width:6px;height:6px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.8s ease-in-out infinite;opacity:0}
+.tw.g{background:var(--gold)}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1.25)}}
+.fl{position:absolute;bottom:-40px;font-size:18px;opacity:0;animation:floatUp linear infinite;filter:drop-shadow(0 2px 0 rgba(52,29,64,.35))}
+@keyframes floatUp{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.85}50%{transform:translate(28px,-50vh) rotate(25deg)}90%{opacity:.75}100%{transform:translate(-18px,-108vh) rotate(-15deg);opacity:0}}
+.logo{animation:logoFloat 3.6s ease-in-out infinite}
+.logo .h{display:inline-block;animation:heartBeat 1.4s ease-in-out infinite}
+.logo .h:last-child{animation-delay:.7s}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(.95)}45%{transform:scale(1.15)}}
+.deco{animation:bob 2.4s ease-in-out infinite}
+.deco.r{animation-delay:1.2s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+.win{animation:winIn .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes winIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.stu,.role{animation:pop .4s ease both}
+.tab img,.vhead h2 img,.stat img{transition:transform .25s}
+.tab:hover img{animation:wiggle .5s ease}
+.stat:hover img{transform:scale(1.18) rotate(-6deg)}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(10deg) scale(1.1)}}
+.view{animation:viewIn .35s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bar i{position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);animation:shine 2.2s ease-in-out infinite;transform:translateX(-100%)}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.goal.done{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 4px 0 #E3C5DD,0 0 18px 4px rgba(255,215,106,.8)}}
+.plus1{position:fixed;z-index:90;pointer-events:none;font-family:var(--pixel);font-weight:700;font-size:20px;color:var(--pink);text-shadow:0 2px 0 #fff,0 0 6px #fff;animation:plus 1s ease-out forwards}
+@keyframes plus{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+.n.bumpn{animation:numPop .5s ease}
+@keyframes numPop{40%{transform:scale(1.35);color:var(--purple)}}
+.modal .box{animation:winIn .4s cubic-bezier(.2,1.4,.4,1) both}
+.modal .cel{animation:bob 2s ease-in-out infinite}
+.empty img{animation:bob 2.6s ease-in-out infinite}
+.chip img{transition:transform .3s}.chip:hover img{transform:rotate(-10deg) scale(1.12)}
+#musicBtn.on::before{content:"♪";position:absolute;left:-10px;top:-14px;font-size:18px;color:var(--pink);animation:note 1.6s ease-out infinite}
+@keyframes note{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(-14px,-26px) rotate(-20deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#motion{display:none}}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="bg" class="login"></div>
+<div id="motion" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <button id="musicBtn" type="button" aria-pressed="false" title="배경 음악 켜기/끄기">🎵<span class="x">OFF</span></button>
@@ -928,7 +970,7 @@ function card(p, opt = {}) {
     try {
       const r = await api.req('POST', `posts/${p.id}/heart`, { from: opt.family ? 'family' : 'friend' });
       p.hearts = r.hearts; p.fam = r.fam; S.liked.add(likeKey); saveLiked();
-      hb.classList.add('on', 'bump'); $('span', hb).textContent = opt.family ? p.fam : p.hearts;
+      hb.classList.add('on', 'bump'); $('span', hb).textContent = opt.family ? p.fam : p.hearts; plusOne(hb, opt.family ? '+1 💜' : '+1 💗');
       if (opt.family) { toast('응원을 보냈어요! 아이가 무척 기뻐할 거예요 💜'); if (opt.parentView) { updateStats(); if (p.num === S.me.num) setTimeout(() => maybeSurvey('parent'), 1200); } } else updateStats();
     } catch (e) { toast(e.message); }
   };
@@ -948,7 +990,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lightb
 function fillWall(box, list, opt = {}, emptyHtml) {
   box.innerHTML = '';
   if (!list.length) { box.style.columns = 'auto'; box.innerHTML = emptyHtml; return; }
-  box.style.columns = ''; list.forEach(p => box.appendChild(card(p, opt)));
+  box.style.columns = ''; list.forEach((p, i) => { const c = card(p, opt); c.style.animationDelay = Math.min(i, 12) * 0.06 + 's'; box.appendChild(c); });
 }
 
 /* ---------- 입장 ---------- */
@@ -1047,7 +1089,7 @@ $('#guideBtn').onclick = () => {
 function updateStats() {
   const P = S.posts;
   const hearts = P.reduce((a, p) => a + p.hearts, 0), fam = P.reduce((a, p) => a + p.fam, 0);
-  $('#sPosts').textContent = P.length; $('#sHearts').textContent = hearts; $('#sFam').textContent = fam;
+  countTo($('#sPosts'), P.length); countTo($('#sHearts'), hearts); countTo($('#sFam'), fam);
   $('#gNow').textContent = P.length; $('#gMax').textContent = S.cls.goal;
   $('#gBar').style.width = Math.min(100, P.length / S.cls.goal * 100) + '%';
   const mine = P.filter(p => p.num === S.me.num);
@@ -1187,6 +1229,31 @@ async function openFamily(code, num) {
   } catch (e) {
     $('#famWall').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
   }
+}
+
+/* ---------- 모션 그래픽 ---------- */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function motionLayer() {
+  if (reduceMotion) return;
+  const L = $('#motion'); let h = '';
+  for (let i = 0; i < 26; i++) h += `<i class="tw${i % 4 ? '' : ' g'}" style="left:${Math.random() * 100}%;top:${Math.random() * 62}%;animation-delay:${(Math.random() * 3).toFixed(2)}s;animation-duration:${(2.2 + Math.random() * 2).toFixed(2)}s;transform:scale(${(.6 + Math.random()).toFixed(2)})"></i>`;
+  const items = ['💗', '💜', '🌸', '✨', '💖', '🌸', '⭐', '💕'];
+  for (let i = 0; i < 12; i++) h += `<span class="fl" style="left:${(Math.random() * 96).toFixed(1)}%;font-size:${14 + Math.random() * 14 | 0}px;animation-duration:${(13 + Math.random() * 12).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s">${items[i % items.length]}</span>`;
+  L.innerHTML = h;
+})();
+function plusOne(el, text) {
+  if (reduceMotion) return;
+  const r = el.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'plus1'; d.textContent = text; d.style.left = r.left + r.width / 2 + 'px'; d.style.top = r.top - 6 + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+function countTo(el, to) {
+  const from = +el.textContent || 0;
+  if (from === to) return;
+  if (reduceMotion) { el.textContent = to; return; }
+  const t0 = performance.now(), dur = Math.min(900, 250 + Math.abs(to - from) * 40);
+  el.classList.remove('bumpn'); void el.offsetWidth; el.classList.add('bumpn');
+  (function step(t) { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
 }
 
 /* ---------- 배경 음악 (직접 만든 오르골 멜로디 · Web Audio) ---------- */
