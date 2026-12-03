@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>선플 달기 운동</title>
-<meta name="description" content="유튜브에 남긴 따뜻한 댓글을 친구·가족과 함께 나누는 우리 반 선플 달기 운동">
+<meta name="description" content="소셜 미디어에 남긴 따뜻한 댓글을 친구·가족과 함께 나누는 우리 반 선플 달기 운동">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -434,6 +434,21 @@ body:not(.parent) .parent-only{display:none!important}
 .modeopt{display:flex;flex-direction:column;gap:6px}
 .modeopt label{display:flex;gap:8px;align-items:flex-start;font-weight:600!important;font-size:14px;background:#fff;border:2px solid #EBD3E3;border-radius:10px;padding:8px 10px;margin:0!important;cursor:pointer}
 .modeopt input{width:auto;margin-top:3px}
+.exfold{margin-bottom:16px;background:#FFFCEB;border:3px solid #E0A93A;border-radius:14px;padding:8px 12px}
+.exfold summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-family:var(--pixel);font-size:16px;color:var(--ink)}
+.exfold summary::-webkit-details-marker{display:none}
+.exfold summary img{height:30px}
+.exfold summary span{margin-left:auto;font-family:var(--body);font-size:12px;font-weight:800;color:#8A5A00}
+.exfold summary span::after{content:" ▼"}
+.exfold[open] summary span{font-size:0}.exfold[open] summary span::after{content:"접기 ▲";font-size:12px}
+.card .note.big{max-height:300px;overflow:auto}
+.yt .th.sns{display:grid;place-items:center;font-size:28px;background:#FFF0F6}
+.yt .th.sns::before,.yt .th.sns::after{display:none}
+.card .edit{margin-left:auto;background:#FFF6FB;border:2px solid var(--line);border-radius:10px;font-size:15px;padding:3px 7px;box-shadow:0 2px 0 var(--line)}
+.card .edit + .del{margin-left:4px}
+.edbox{text-align:left}
+.edbox textarea{min-height:200px;font-size:15px}
+.edbox .warn{background:#FFF3C4;border:2px solid #F0CF7A;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#8A5A00;margin:8px 0}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -451,7 +466,7 @@ body:not(.parent) .parent-only{display:none!important}
   <img class="deco l" src="img/c_cheer_boy.webp" alt="">
   <img class="deco r" src="img/c_cheer_girl.webp" alt="">
   <div class="logo"><span class="h">♥</span> 선플 <span class="y">달기</span> 운동 <span class="h">♥</span></div>
-  <div class="sub">유튜브 영상에 남길 따뜻한 댓글,<br>친구와 가족과 함께 나눠요!</div>
+  <div class="sub">유튜브·소셜 미디어에 남길 따뜻한 댓글,<br>친구와 가족과 함께 나눠요!</div>
 
   <div class="win panel">
     <div class="win-bar"><span>sunple.exe</span><span><i></i><i></i><i></i></span></div>
@@ -527,14 +542,17 @@ body:not(.parent) .parent-only{display:none!important}
   <main class="panel view hidden" id="v-upload">
     <div class="vhead">
       <h2><img src="img/pencil.webp" alt="">선플 올리기</h2>
-      <p class="hint" id="upHint">유튜브에 남긴 내 선플을 두 가지로 인증해요.</p>
+      <p class="hint" id="upHint">소셜 미디어에 남긴 내 선플을 두 가지로 인증해요.</p>
     </div>
     <div class="guide" id="guideUp"></div>
-    <div class="ex-wrap" id="exUp"></div>
+    <details class="exfold hidden" id="exFold">
+      <summary><img src="img/c_teacher.webp" alt="">📌 선생님 예시 보기 <span>눌러서 펼치기</span></summary>
+      <div class="ex-wrap" id="exUp" style="margin:12px 0 0"></div>
+    </details>
     <div class="up-grid">
       <div class="step">
         <h3><span class="no">1</span><span id="s1Title">댓글 캡처 사진</span></h3>
-        <p id="s1Desc">내가 쓴 댓글이 잘 보이게 화면을 캡처해서 올려요. 유튜브 <b>계정 이름이 실명이면 가리고</b> 찍어요.</p>
+        <p id="s1Desc">내가 쓴 댓글이 잘 보이게 화면을 캡처해서 올려요. <b>계정 이름이 실명이면 가리고</b> 찍어요.</p>
         <label class="drop" id="drop" tabindex="0">
           <input type="file" id="file" accept="image/*" hidden>
           <div id="dropInner">
@@ -545,10 +563,10 @@ body:not(.parent) .parent-only{display:none!important}
         </label>
       </div>
       <div class="step">
-        <h3><span class="no">2</span>유튜브 영상 링크</h3>
+        <h3><span class="no">2</span>영상 · 게시물 링크</h3>
         <p id="s2Desc">선플을 남긴 영상의 주소를 복사해서 붙여 넣어요.</p>
         <div class="linkrow">
-          <input id="ytIn" placeholder="https://youtu.be/..." inputmode="url" aria-label="유튜브 링크">
+          <input id="ytIn" placeholder="유튜브·인스타그램·틱톡·블로그 링크" inputmode="url" aria-label="영상·게시물 링크">
           <button class="pbtn sm purple" id="pasteBtn" type="button">붙여넣기</button>
         </div>
         <div id="ytMsg"></div>
@@ -559,9 +577,9 @@ body:not(.parent) .parent-only{display:none!important}
     <div class="step" id="stepNote" style="margin-top:16px">
       <h3><span class="no" id="s3No">3</span><span id="s3Title">내가 쓴 선플</span> <span id="s3Tag" class="reqtag">필수</span>
         <button class="pbtn sm purple" id="fillGuide" type="button" style="margin-left:auto">📋 댓글 틀 넣기</button></h3>
-      <p id="s3Desc">유튜버에게 남기고 싶은 따뜻한 댓글을 여기에 써요. 집에서 <b>부모님이 확인하고 유튜브에 대신 달아 주세요.</b></p>
-      <textarea id="noteIn" maxlength="400" style="min-height:130px" placeholder="예) 안녕하세요. 영상 덕분에 종이학 접는 법을 배웠어요. 설명이 쉽고 친절해서 정말 고맙습니다. 응원합니다!"></textarea>
-      <div class="cnt"><span id="noteCnt">0</span> / 400자</div>
+      <p id="s3Desc">영상·게시물을 만든 분께 남기고 싶은 따뜻한 댓글을 여기에 써요. 집에서 <b>부모님이 확인하고 대신 댓글로 달아 주세요.</b></p>
+      <textarea id="noteIn" maxlength="5000" style="min-height:130px" placeholder="예) 안녕하세요. 영상 덕분에 종이학 접는 법을 배웠어요. 설명이 쉽고 친절해서 정말 고맙습니다. 응원합니다!"></textarea>
+      <div class="cnt"><span id="noteCnt">0</span> / 5000자</div>
     </div>
     <div class="submit-row"><button class="pbtn pink big" id="submitBtn" type="button"><img src="img/check.webp" alt="">선플 올리기</button></div>
   </main>
@@ -589,7 +607,7 @@ body:not(.parent) .parent-only{display:none!important}
       <div class="share parent-only">
         <img class="peek" src="img/c_heart_bubble.webp" alt="">
         <h3><img src="img/heart.webp" alt="">학부모님, 반가워요!</h3>
-        <p>우리 아이가 쓴 따뜻한 댓글(선플)을 모아 볼 수 있어요. 아이 선플은 <b>[📋 선플 복사] → [▶ 영상 열기]</b>로 유튜브에 대신 달아 주시고 <b>[✅ 유튜브에 달았어요]</b>를 눌러 주세요.<br><b>💜 가족 응원</b>을 누르면 아이 화면에 응원이 쌓여요.</p>
+        <p>우리 아이가 쓴 따뜻한 댓글(선플)을 모아 볼 수 있어요. 아이 선플은 <b>[📋 선플 복사] → [🔗 영상·게시물 열기]</b>로 대신 댓글을 달아 주시고 <b>[✅ 댓글 달았어요]</b>를 눌러 주세요.<br><b>💜 가족 응원</b>을 누르면 아이 화면에 응원이 쌓여요.</p>
         <p style="font-size:14px;color:var(--ink2);margin:0">학부모 입장에서는 글을 올리거나 지울 수 없어요. 반 친구들의 선플에도 응원을 보내 주세요!</p>
       </div>
     </div>
@@ -611,7 +629,7 @@ body:not(.parent) .parent-only{display:none!important}
     <img id="fAv" src="img/c_avatar_01.webp" alt="">
     <div>
       <h1 id="fTitle">선플 기록</h1>
-      <p id="fDesc">유튜브 영상에 남긴 따뜻한 댓글(선플)을 모아 두었어요.<br>카드 아래 <b>💜 가족 응원</b> 버튼으로 칭찬해 주세요!</p>
+      <p id="fDesc">소셜 미디어에 남긴 따뜻한 댓글(선플)을 모아 두었어요.<br>카드 아래 <b>💜 가족 응원</b> 버튼으로 칭찬해 주세요!</p>
     </div>
   </div>
   <div class="stats" style="grid-template-columns:repeat(3,1fr)">
@@ -646,10 +664,10 @@ body:not(.parent) .parent-only{display:none!important}
           <div class="tform">
             <label for="tName">학급 이름</label><input id="tName" maxlength="30" placeholder="예) 햇살반">
             <label for="tGoal">우리 반 공동 목표 <small>(선플 개수)</small></label><input id="tGoal" type="number" min="1" max="9999">
-            <label>유튜브 댓글은 누가 다나요?</label>
+            <label>댓글은 누가 다나요? <small>(유튜브·소셜 미디어)</small></label>
             <div class="modeopt">
-              <label><input type="radio" name="tMode" value="parent"> <span><b>부모님이 대신 달아요</b><br><small>학생: 영상 캡처 + 링크 + 앱에 선플 쓰기 → 학부모: 확인 후 유튜브에 달고 [달았어요] 누르기</small></span></label>
-              <label><input type="radio" name="tMode" value="self"> <span><b>학생이 직접 달아요</b><br><small>학생: 유튜브에 댓글을 달고, 댓글 캡처 + 링크 올리기</small></span></label>
+              <label><input type="radio" name="tMode" value="parent"> <span><b>부모님이 대신 달아요</b><br><small>학생: 영상 캡처 + 링크 + 앱에 선플 쓰기 → 학부모: 확인 후 대신 달고 [달았어요] 누르기</small></span></label>
+              <label><input type="radio" name="tMode" value="self"> <span><b>학생이 직접 달아요</b><br><small>학생: 직접 댓글을 달고, 댓글 캡처 + 링크 올리기</small></span></label>
             </div>
             <label>학생 명단</label>
           </div>
@@ -680,8 +698,8 @@ body:not(.parent) .parent-only{display:none!important}
               <div id="tDropInner"><img class="ic" src="img/upload.webp" alt=""><div class="big">예시 캡처 사진 (선택)</div><div class="small">눌러서 고르거나 끌어다 놓거나 Ctrl+V</div></div>
             </label>
             <div class="tform">
-              <label for="tYt">유튜브 영상 링크</label><input id="tYt" placeholder="https://youtu.be/..." inputmode="url">
-              <label for="tNote">한 줄 안내 <small>(선택)</small></label><textarea id="tNote" maxlength="200" placeholder="예) 영상에서 고마웠던 점을 구체적으로 써 보세요!" style="min-height:70px"></textarea>
+              <label for="tYt">영상 · 게시물 링크</label><input id="tYt" placeholder="유튜브·인스타그램·틱톡·블로그 링크" inputmode="url">
+              <label for="tNote">예시 선플 / 안내 <small>(선택)</small></label><textarea id="tNote" maxlength="5000" placeholder="예) 영상에서 고마웠던 점을 구체적으로 써 보세요!" style="min-height:70px"></textarea>
               <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn pink sm" id="tExSave" type="button">예시 올리기</button><button class="pbtn sm" id="tExDel" type="button">예시 지우기</button></div>
             </div>
           </div>
@@ -718,6 +736,39 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} delete mem[k]; },
 };
 
+/* ---------- 링크 (유튜브 + 소셜 미디어) ---------- */
+const SNS = [
+  [/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/, '유튜브', '▶️'],
+  [/(^|\.)instagram\.com$/, '인스타그램', '📷'],
+  [/(^|\.)tiktok\.com$/, '틱톡', '🎵'],
+  [/(^|\.)blog\.naver\.com$/, '네이버 블로그', '📝'],
+  [/(^|\.)cafe\.naver\.com$/, '네이버 카페', '☕'],
+  [/(^|\.)(naver\.com|naver\.me)$/, '네이버', '🟢'],
+  [/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/, '페이스북', '👍'],
+  [/(^|\.)(x\.com|twitter\.com)$/, 'X(트위터)', '🐦'],
+  [/(^|\.)(threads\.net|threads\.com)$/, '스레드', '🧵'],
+  [/(^|\.)kakao\.com$/, '카카오', '💛'],
+  [/(^|\.)tistory\.com$/, '티스토리', '📝'],
+];
+function normUrl(raw) {
+  if (!raw) return null; let s = String(raw).trim();
+  const f = s.match(/https?:\/\/\S+/); if (f) s = f[0];
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try { const u = new URL(s); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || s.length > 1000) return null; return u.href; } catch { return null; }
+}
+function linkInfo(url) {
+  const vid = parseYouTube(url), href = vid ? 'https://www.youtube.com/watch?v=' + vid : normUrl(url);
+  if (!href) return null;
+  const host = new URL(href).hostname.replace(/^(www\.|m\.)/, '');
+  const hit = SNS.find(([re]) => re.test(host));
+  return { vid, href, host, name: hit ? hit[1] : host, emoji: hit ? hit[2] : '🔗' };
+}
+function linkRow(p) {
+  const L = linkInfo(p.url) || { vid: '', name: '링크', emoji: '🔗' };
+  const th = p.vid ? `<span class="th"><img src="https://i.ytimg.com/vi/${esc(p.vid)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"></span>` : `<span class="th sns">${L.emoji}</span>`;
+  const title = p.title || (p.vid ? '유튜브 영상' : L.name + ' 게시물');
+  return `<a class="yt" href="${esc(p.url)}" target="_blank" rel="noopener">${th}<span><span class="tt">${esc(title)}</span><span class="go">${p.vid ? '▶ 영상 보러 가기' : '🔗 ' + esc(L.name) + '에서 보기'}</span></span></a>`;
+}
 /* ---------- 유튜브 주소 ---------- */
 function parseYouTube(raw) {
   if (!raw) return null;
@@ -802,13 +853,13 @@ const demo = {
     const isT = (c) => !!c && api.pin && api.pin === c.pin;
     const pubC = (c) => { const { pin, ...rest } = c; return structuredClone(rest); };
     const addPost = (code, num, name, b) => {
-      const vid = parseYouTube(b.url) || fail('유튜브 영상 주소가 올바르지 않아요.');
+      const L = linkInfo(b.url) || fail('링크 주소가 올바르지 않아요.'); const vid = L.vid || '';
       const hasImg = (b.thumb || '').startsWith('data:image');
       hasImg || (db.classes[code] || {}).mode !== 'self' || fail('댓글 캡처 사진을 올려 주세요.');
       const id = Math.random().toString(36).slice(2, 12);
       if (hasImg) db.images[id] = { full: b.thumb, thumb: b.thumb }; // 체험판은 작은 사진만 저장
       if (num > 0 && (db.classes[code] || {}).mode !== 'self' && (b.note || '').trim().length < 10) fail('내가 쓴 선플을 10자 이상 써 주세요.');
-      const post = { id, code, num, name, url: 'https://www.youtube.com/watch?v=' + vid, vid, title: '', note: b.note || '', hearts: 0, fam: 0, posted: 0, img: hasImg ? 1 : 0, created: Date.now() };
+      const post = { id, code, num, name, url: L.href, vid, title: '', note: b.note || '', hearts: 0, fam: 0, posted: 0, img: hasImg ? 1 : 0, created: Date.now() };
       db.posts.push(post);
       try { this.save(); } catch (e) { db.posts.pop(); delete db.images[id]; throw e; }
       return post;
@@ -870,6 +921,18 @@ const demo = {
           const st = c.roster.find(s => s.num === +body.num) || fail('명단에 없는 번호예요.');
           return addPost(code, st.num, st.name, body);
         }
+        if (p.length === 4 && method === 'PUT') {
+          const post = db.posts.find(x => x.id === p[3] && x.code === code) || fail('글을 찾을 수 없어요.');
+          const t = isT(c);
+          if (!t && (post.num === 0 || post.num !== +body.num)) fail('내 글만 고칠 수 있어요.');
+          const note = String(body.note ?? post.note).trim().slice(0, 5000);
+          if (!t && c.mode !== 'self' && note.length < 10) fail('내가 쓴 선플을 10자 이상 써 주세요.');
+          let url = post.url, vid = post.vid;
+          const nu = String(body.url || '').trim();
+          if (nu && nu !== post.url) { const L = linkInfo(nu) || fail('링크 주소가 올바르지 않아요.'); url = L.href; vid = L.vid || ''; post.title = ''; }
+          if (note !== post.note || url !== post.url) post.posted = 0;
+          Object.assign(post, { note, url, vid, edited: Date.now() }); this.save(); return { ...post };
+        }
         if (p.length === 4 && method === 'DELETE') {
           const i = db.posts.findIndex(x => x.id === p[3]); if (i < 0) fail('글을 찾을 수 없어요.');
           if (!isT(c) && (db.posts[i].num === 0 || db.posts[i].num !== +qs.get('num'))) fail('내 글만 지울 수 있어요.');
@@ -893,14 +956,14 @@ const DEFAULT_GUIDE = `안녕하세요.
 const MODE = () => (S.cls && S.cls.mode === 'self') ? 'self' : 'parent';
 function applyMode() {
   const par = MODE() === 'parent';
-  $('#upHint').textContent = par ? '영상 링크와 내가 쓴 선플을 올려요. 영상 캡처는 원하면 올려요.' : '유튜브에 남긴 내 선플을 두 가지로 인증해요.';
+  $('#upHint').textContent = par ? '영상 링크와 내가 쓴 선플을 올려요. 영상 캡처는 원하면 올려요.' : '소셜 미디어에 남긴 내 선플을 두 가지로 인증해요.';
   $('#s1Title').innerHTML = par ? '영상 캡처 사진 <span class="reqtag opt">선택</span>' : '댓글 캡처 사진';
-  $('#s1Desc').innerHTML = par ? '원하면 선플을 남길 <b>영상 화면</b>을 캡처해서 올려요. (안 올려도 괜찮아요)' : '내가 쓴 댓글이 잘 보이게 화면을 캡처해서 올려요. 유튜브 <b>계정 이름이 실명이면 가리고</b> 찍어요.';
+  $('#s1Desc').innerHTML = par ? '원하면 선플을 남길 <b>영상·게시물 화면</b>을 캡처해서 올려요. (안 올려도 괜찮아요)' : '내가 쓴 댓글이 잘 보이게 화면을 캡처해서 올려요. <b>계정 이름이 실명이면 가리고</b> 찍어요.';
   $('#s2Desc').textContent = par ? '선플을 남길 영상의 주소를 복사해서 붙여 넣어요.' : '선플을 남긴 영상의 주소를 복사해서 붙여 넣어요.';
   $('#s3No').textContent = par ? '3' : '+';
   $('#s3Title').textContent = par ? '내가 쓴 선플' : '내가 남긴 선플 한 줄';
   $('#s3Tag').textContent = par ? '필수' : '선택'; $('#s3Tag').classList.toggle('opt', !par);
-  $('#s3Desc').innerHTML = par ? '유튜버에게 남기고 싶은 따뜻한 댓글을 여기에 써요. 집에서 <b>부모님이 확인하고 유튜브에 대신 달아 주세요.</b>' : '유튜브에 남긴 댓글을 적어 두면 친구들이 읽기 쉬워요.';
+  $('#s3Desc').innerHTML = par ? '영상·게시물을 만든 분께 남기고 싶은 따뜻한 댓글을 여기에 써요. 집에서 <b>부모님이 확인하고 대신 댓글로 달아 주세요.</b>' : '내가 남긴 댓글을 적어 두면 친구들이 읽기 쉬워요.';
   $('#fillGuide').style.display = par ? '' : 'none';
 }
 const guideText = () => (S.cls && S.cls.guide && S.cls.guide.trim()) || DEFAULT_GUIDE;
@@ -931,7 +994,7 @@ function bindGuide(box) {
   const b = $('[data-copyg]', box);
   if (b) b.onclick = async () => {
     const t = guideText().replace(/\s*\([^)]*\)\s*/g, '\n\n');
-    if (await copyText(t)) toast('복사했어요! 유튜브 댓글 칸에 붙여 넣고, 빈 줄에 내 생각을 2줄 이상 써요.');
+    if (await copyText(t)) toast('복사했어요! 댓글 칸에 붙여 넣고, 빈 줄에 내 생각을 2줄 이상 써요.');
   };
 }
 const avKey = (num) => AV_ALL.includes(AVMAP[num]) ? AVMAP[num] : AV[(Math.max(1, num) - 1) % AV.length];
@@ -967,7 +1030,7 @@ async function copyText(t) {
 }
 async function shareFamily(code, num, name) {
   const url = familyUrl(code, num);
-  const text = `${name}의 선플 기록이에요! 유튜브에 남긴 따뜻한 댓글을 보고 응원해 주세요 💜`;
+  const text = `${name}의 선플 기록이에요! 따뜻한 댓글을 보고 응원해 주세요 💜`;
   if (navigator.share) { try { await navigator.share({ title: '선플 달기 운동', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   if (await copyText(text + '\n' + url)) toast('링크를 복사했어요! 카톡이나 문자에 붙여 넣어 보내요.');
 }
@@ -991,7 +1054,7 @@ function card(p, opt = {}) {
     <div class="exr">
       <div class="ch"><img class="av" src="img/c_teacher.webp" alt=""><div><div class="who">선생님 예시 <span class="pin">📌 고정</span></div><div class="when">이렇게 올려 보세요!</div></div>
         ${opt.teacher ? `<button class="del" title="지우기" aria-label="지우기"><img src="img/trash.webp" alt=""></button>` : ''}</div>
-      <a class="yt" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="th">${ytThumb}</span><span><span class="tt">${esc(p.title || '유튜브 영상')}</span><span class="go">▶ 영상 보러 가기</span></span></a>
+      ${linkRow(p)}
       ${p.note ? `<div class="note${MODE() === 'parent' ? ' big' : ''}">${esc(p.note)}</div>` : ''}
       <div class="cf"><span class="famc" style="background:#FFF3C4;border-color:#F0CF7A;color:#8A5A00">${MODE() === 'parent' ? '② 영상 링크 + ③ 선플 쓰기 (캡처는 선택)' : '① 댓글 캡처 + ② 영상 링크'}</span></div>
     </div>`;
@@ -1002,31 +1065,31 @@ function card(p, opt = {}) {
   el.innerHTML = `
     <div class="ch">
       <img class="av" src="${avatar(p.num)}" alt="">
-      <div><div class="who">${esc(p.num)}번 ${esc(p.name)}</div><div class="when">${ago(p.created)}</div></div>
+      <div><div class="who">${esc(p.num)}번 ${esc(p.name)}</div><div class="when">${ago(p.created)}${p.edited ? ' · 수정됨' : ''}</div></div>
+      ${mine || opt.teacher ? `<button class="edit" title="고치기" aria-label="고치기">✏️</button>` : ''}
       ${mine || opt.teacher ? `<button class="del" title="지우기" aria-label="지우기"><img src="img/trash.webp" alt=""></button>` : ''}
     </div>
     ${p.img === 0 ? '' : `<button class="shot" aria-label="캡처 크게 보기"><img src="${api.img(p, 'thumb')}" alt="${esc(p.name)}의 캡처 사진" loading="lazy"></button>`}
-    <a class="yt" href="${esc(p.url)}" target="_blank" rel="noopener">
-      <span class="th">${ytThumb}</span>
-      <span><span class="tt">${esc(p.title || '유튜브 영상')}</span><span class="go">▶ 영상 보러 가기</span></span>
-    </a>
+    ${linkRow(p)}
     ${p.note ? `<div class="note${MODE() === 'parent' ? ' big' : ''}">${esc(p.note)}</div>` : ''}
-    ${MODE() === 'parent' ? (p.posted ? `<div class="pst done">✅ 부모님이 유튜브에 댓글을 달았어요</div>` : `<div class="pst wait">⏳ 부모님 확인을 기다리고 있어요</div>`) : ''}
+    ${MODE() === 'parent' ? (p.posted ? `<div class="pst done">✅ 부모님이 댓글을 달았어요</div>` : `<div class="pst wait">⏳ 부모님 확인을 기다리고 있어요</div>`) : ''}
     ${MODE() === 'parent' && opt.parentView && S.me && p.num === S.me.num && !p.posted ? `<div class="pacts">
       <button class="pbtn sm purple" data-cpn type="button">📋 선플 복사</button>
-      <a class="pbtn sm" href="${esc(p.url)}" target="_blank" rel="noopener">▶ 영상 열기</a>
-      <button class="pbtn sm pink" data-posted type="button">✅ 유튜브에 달았어요</button></div>` : ''}
+      <a class="pbtn sm" href="${esc(p.url)}" target="_blank" rel="noopener">🔗 영상·게시물 열기</a>
+      <button class="pbtn sm pink" data-posted type="button">✅ 댓글 달았어요</button></div>` : ''}
     <div class="cf">
       ${opt.family
         ? `<button class="heart fam-btn ${liked ? 'on' : ''}" data-h>💜 가족 응원 <span>${p.fam}</span></button><span class="famc" style="background:#FFE0EF;color:var(--pink-d);border-color:#F5B5D3">💗 친구 하트 ${p.hearts}</span>`
         : `<button class="heart ${liked ? 'on' : ''}" data-h ${mine ? 'disabled title="내 글에는 누를 수 없어요"' : ''}><img src="img/heart.webp" alt="">친구 하트 <span>${p.hearts}</span></button><span class="famc">🏠 가족 응원 ${p.fam}</span>`}
     </div>`;
   { const sh = $('.shot', el); if (sh) sh.onclick = () => { const lb = $('#lightbox'); $('img', lb).src = api.img(p, 'full'); lb.classList.remove('hidden'); }; }
+  const ed = $('.edit', el);
+  if (ed) ed.onclick = () => openEdit(p, { teacher: !!opt.teacher, done: () => (opt.onDelete ? opt.onDelete() : refresh()) });
   const cpn = $('[data-cpn]', el);
-  if (cpn) cpn.onclick = async () => { if (await copyText(p.note || '')) toast('선플을 복사했어요! [영상 열기] → 댓글 칸에 붙여 넣어 주세요.'); };
+  if (cpn) cpn.onclick = async () => { if (await copyText(p.note || '')) toast('선플을 복사했어요! [영상·게시물 열기] → 댓글 칸에 붙여 넣어 주세요.'); };
   const pb = $('[data-posted]', el);
   if (pb) pb.onclick = async () => {
-    if (!await ask('유튜브 영상에 이 선플을 댓글로 다셨나요?', '네, 달았어요')) return;
+    if (!await ask('영상·게시물에 이 선플을 댓글로 다셨나요?', '네, 달았어요')) return;
     try {
       await api.req('POST', `posts/${p.id}/posted`, { num: S.me.num });
       p.posted = Date.now(); toast('고맙습니다! 아이 화면에 ✅ 표시가 생겨요.');
@@ -1151,6 +1214,7 @@ async function refresh() {
   renderWall(); renderMine(); renderRank(); updateStats();
   applyMode(); bindGuide($('#guideUp'));
   ['#exWall', '#exUp'].forEach(id => { const b = $(id); b.innerHTML = ''; if (S.example) b.appendChild(card(S.example)); });
+  $('#exFold').classList.toggle('hidden', !S.example);
 }
 $('#guideBtn').onclick = () => {
   const m = modal('<div class="guide" style="margin:0;box-shadow:none;border:none;padding:0;text-align:left"></div><div class="acts" style="margin-top:14px"><button class="pbtn pink" data-close>알겠어요!</button></div>', 'wide');
@@ -1176,7 +1240,7 @@ function renderWall() {
 }
 $$('#wallFilter .fchip').forEach(b => b.onclick = () => { $$('#wallFilter .fchip').forEach(x => x.classList.toggle('on', x === b)); S.filter = b.dataset.f; renderWall(); });
 function renderMine() {
-  fillWall($('#mineWall'), S.posts.filter(p => p.num === S.me.num), {}, `<div class="empty"><img src="img/c_like_bubble.webp" alt="">아직 올린 선플이 없어요.<br>유튜브에 따뜻한 댓글을 남기고 인증해 보세요!</div>`);
+  fillWall($('#mineWall'), S.posts.filter(p => p.num === S.me.num), {}, `<div class="empty"><img src="img/c_like_bubble.webp" alt="">아직 올린 선플이 없어요.<br>따뜻한 댓글을 쓰고 인증해 보세요!</div>`);
 }
 function renderRank() {
   const by = new Map(S.cls.roster.map(s => [s.num, { ...s, n: 0, h: 0 }]));
@@ -1237,12 +1301,13 @@ document.addEventListener('paste', e => {
 });
 
 function checkYt() {
-  const v = $('#ytIn').value.trim(); const id = parseYouTube(v); const pv = $('#ytPv'), msg = $('#ytMsg');
+  const v = $('#ytIn').value.trim(); const L = linkInfo(v); const pv = $('#ytPv'), msg = $('#ytMsg');
   if (!v) { pv.classList.remove('show'); msg.innerHTML = ''; return null; }
-  if (!id) { pv.classList.remove('show'); msg.innerHTML = '<div class="bad">유튜브 영상 주소가 아닌 것 같아요. 다시 복사해 볼까요?</div>'; return null; }
-  msg.innerHTML = '<div class="ok">✅ 유튜브 영상 주소 확인!</div>';
-  pv.innerHTML = `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" onerror="this.remove()"></span><span><span class="tt">이 영상이 맞나요?</span><span class="go">▶ 눌러서 확인하기</span></span></a>`;
-  pv.classList.add('show'); return id;
+  if (!L) { pv.classList.remove('show'); msg.innerHTML = '<div class="bad">링크 주소가 아닌 것 같아요. [공유] → [링크 복사]로 다시 복사해 볼까요?</div>'; return null; }
+  msg.innerHTML = `<div class="ok">✅ ${esc(L.name)} 링크 확인!</div>`;
+  const th = L.vid ? `<span class="th"><img src="https://i.ytimg.com/vi/${L.vid}/mqdefault.jpg" alt="" onerror="this.remove()"></span>` : `<span class="th sns">${L.emoji}</span>`;
+  pv.innerHTML = `<a class="yt" href="${esc(L.href)}" target="_blank" rel="noopener">${th}<span><span class="tt">이 ${L.vid ? '영상' : '게시물'}이 맞나요?</span><span class="go">🔗 눌러서 확인하기</span></span></a>`;
+  pv.classList.add('show'); return L.href;
 }
 $('#ytIn').addEventListener('input', checkYt);
 $('#pasteBtn').onclick = async () => {
@@ -1253,7 +1318,7 @@ $('#submitBtn').onclick = async () => {
   const par = MODE() === 'parent';
   if (!par && !U.full) { toast('① 댓글 캡처 사진을 올려 주세요.'); return; }
   if (par && $('#noteIn').value.trim().length < 10) { toast('③ 내가 쓴 선플을 10자 이상 써 주세요.'); $('#noteIn').focus(); return; }
-  if (!checkYt()) { toast('② 유튜브 영상 링크를 붙여 넣어 주세요.'); $('#ytIn').focus(); return; }
+  if (!checkYt()) { toast('② 영상·게시물 링크를 붙여 넣어 주세요.'); $('#ytIn').focus(); return; }
   const btn = $('#submitBtn'); btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> 올리는 중…';
   try {
     await api.req('POST', `class/${encodeURIComponent(S.me.code)}/posts`, { num: S.me.num, url: $('#ytIn').value.trim(), note: $('#noteIn').value.trim(), img: U.full || '', thumb: U.thumb || '' });
@@ -1262,7 +1327,7 @@ $('#submitBtn').onclick = async () => {
     $('#file').value = '';
     await refresh();
     const m = modal(`<img class="cel" src="img/c_cheer_girl.webp" alt=""><h3>선플 인증 완료! 🎉</h3>
-      <p>우리 반 선플 벽에 올라갔어요.<br>${MODE() === 'parent' ? '집에서 <b>부모님께 보여 드리고</b>, 유튜브에 대신 달아 달라고 부탁해요!' : '집에서 <b>가족과 함께</b> 보면 💜 응원을 받을 수 있어요!'}</p>
+      <p>우리 반 선플 벽에 올라갔어요.<br>${MODE() === 'parent' ? '집에서 <b>부모님께 보여 드리고</b>, 대신 댓글로 달아 달라고 부탁해요!' : '집에서 <b>가족과 함께</b> 보면 💜 응원을 받을 수 있어요!'}</p>
       <div class="acts"><button class="pbtn gold" data-share><img src="img/megaphone.webp" alt="">가족 초대 문자 복사</button>
       <button class="pbtn pink" data-wall data-close>선플 벽 보러 가기</button></div>`);
     $('[data-share]', m).onclick = () => $('#inviteBtn').click();
@@ -1275,7 +1340,7 @@ $('#submitBtn').onclick = async () => {
 /* ---------- 가족 공유 ---------- */
 const joinUrl0 = (code) => location.origin + location.pathname + '#/join/' + encodeURIComponent(code);
 $('#inviteBtn').onclick = async () => {
-  const t = `우리 반 선플 달기 운동에 놀러 오세요! 💜\n제가 쓴 따뜻한 댓글(선플)을 볼 수 있어요. 확인하고 유튜브에 달아 주세요!\n\n주소: ${joinUrl0(S.me.code)}\n학급 코드: ${S.me.code}\n[학부모로 입장] → '${S.me.num}번 ${S.me.name}'을(를) 골라 주세요.`;
+  const t = `우리 반 선플 달기 운동에 놀러 오세요! 💜\n제가 쓴 따뜻한 댓글(선플)을 볼 수 있어요. 확인하고 댓글로 달아 주세요!\n\n주소: ${joinUrl0(S.me.code)}\n학급 코드: ${S.me.code}\n[학부모로 입장] → '${S.me.num}번 ${S.me.name}'을(를) 골라 주세요.`;
   if (await copyText(t)) toast('복사했어요! 카톡이나 문자에 붙여 넣어 가족에게 보내요.');
 };
 
@@ -1288,7 +1353,7 @@ async function openFamily(code, num) {
     document.title = `${nm}의 선플 기록 · 선플 달기 운동`;
     $('#fAv').src = avatar(num);
     $('#fTitle').textContent = `💌 ${nm} 친구의 선플 기록`;
-    $('#fDesc').innerHTML = `${esc(cls.name)} 친구들이 함께하는 <b>선플 달기 운동</b>이에요.<br>유튜브 영상에 남긴 따뜻한 댓글을 모아 두었어요. 카드 아래 <b>💜 가족 응원</b>으로 칭찬해 주세요!`;
+    $('#fDesc').innerHTML = `${esc(cls.name)} 친구들이 함께하는 <b>선플 달기 운동</b>이에요.<br>소셜 미디어에 남긴 따뜻한 댓글을 모아 두었어요. 카드 아래 <b>💜 가족 응원</b>으로 칭찬해 주세요!`;
     const list = await api.req('GET', `class/${encodeURIComponent(code)}/posts?num=${num}`);
     const upd = () => {
       $('#fPosts').textContent = list.length;
@@ -1450,6 +1515,31 @@ function checkGoal() {
 }
 $('#cheerAgain').onclick = celebrate;
 
+/* ---------- 글 고치기 ---------- */
+function openEdit(p, { teacher = false, done } = {}) {
+  const par = MODE() === 'parent';
+  const m = modal(`<h3>✏️ ${teacher ? `${p.num ? p.num + '번 ' + esc(p.name) : '선생님 예시'} 글 고치기` : '내 선플 고치기'}</h3>
+    <div class="edbox">
+      <label style="font-weight:800;font-size:14px">영상 · 게시물 링크</label>
+      <input data-url value="${esc(p.url)}" inputmode="url" style="margin:4px 0 10px">
+      <label style="font-weight:800;font-size:14px">${par ? '내가 쓴 선플' : '내가 남긴 선플'}</label>
+      <textarea data-note maxlength="5000" style="margin-top:4px">${esc(p.note || '')}</textarea>
+      <div class="cnt"><span data-cnt>${(p.note || '').length}</span> / 5000자</div>
+      ${par && p.posted ? '<div class="warn">이미 부모님이 댓글로 달아 주신 글이에요. 고치면 다시 ⏳ 확인 기다리는 중으로 바뀌어요.</div>' : ''}
+      <div class="msg" data-m></div>
+    </div>
+    <div class="acts"><button class="pbtn" data-close type="button">취소</button><button class="pbtn pink" data-save type="button">저장하기</button></div>`, 'wide');
+  const ta = $('[data-note]', m);
+  ta.addEventListener('input', () => { $('[data-cnt]', m).textContent = ta.value.length; });
+  setTimeout(() => ta.focus(), 50);
+  $('[data-save]', m).onclick = async () => {
+    try {
+      await api.req('PUT', `class/${encodeURIComponent(p.code)}/posts/${p.id}`, { num: S.me ? S.me.num : 0, note: ta.value, url: $('[data-url]', m).value });
+      m.remove(); toast('고쳤어요!'); done && done();
+    } catch (e) { $('[data-m]', m).textContent = e.message; }
+  };
+}
+
 /* ---------- 만족도 조사 ---------- */
 const SURVEY = {
   student: { title: '선플 달기 활동 만족도 조사', hi: '선플을 올려 줘서 고마워요! 활동이 어땠는지 알려 주세요.', who: '학생',
@@ -1583,10 +1673,11 @@ async function tPosts() {
   box.innerHTML = list.length ? '' : '<div class="empty">아직 올라온 선플이 없어요.</div>';
   list.forEach(p => {
     const r = document.createElement('div'); r.className = 'trow';
-    r.innerHTML = `${p.img === 0 ? '<img src="img/heart_chat.webp" alt="" style="object-fit:contain;background:#FFF0F6">' : `<img src="${api.img(p, 'thumb')}" alt="" style="cursor:zoom-in">`}<div class="tx"><b>${p.num}번 ${esc(p.name)} · ${ago(p.created)}</b>
-      <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title || p.url)}</a><div>💗 ${p.hearts} · 🏠 ${p.fam}${(T.cls && T.cls.mode === 'self') ? '' : (p.posted ? ' · ✅ 유튜브에 달림' : ' · ⏳ 부모님 확인 전')}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
-      <button class="pbtn sm" data-d><img src="img/trash.webp" alt="">지우기</button>`;
+    r.innerHTML = `${p.img === 0 ? '<img src="img/heart_chat.webp" alt="" style="object-fit:contain;background:#FFF0F6">' : `<img src="${api.img(p, 'thumb')}" alt="" style="cursor:zoom-in">`}<div class="tx"><b>${p.num}번 ${esc(p.name)} · ${ago(p.created)}${p.edited ? ' · 수정됨' : ''}</b>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title || p.url)}</a><div>💗 ${p.hearts} · 🏠 ${p.fam}${(T.cls && T.cls.mode === 'self') ? '' : (p.posted ? ' · ✅ 댓글 달림' : ' · ⏳ 부모님 확인 전')}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
+      <span style="display:flex;flex-direction:column;gap:6px"><button class="pbtn sm" data-e>✏️ 고치기</button><button class="pbtn sm" data-d><img src="img/trash.webp" alt="">지우기</button></span>`;
     if (p.img !== 0) $('img', r).onclick = () => { const lb = $('#lightbox'); $('img', lb).src = api.img(p, 'full'); lb.classList.remove('hidden'); };
+    $('[data-e]', r).onclick = () => openEdit(p, { teacher: true, done: tPosts });
     $('[data-d]', r).onclick = async () => {
       if (!await ask(`${p.num}번 ${esc(p.name)}의 선플을 지울까요?`, '지우기')) return;
       try { await api.req('DELETE', `class/${code}/posts/${p.id}`); toast('지웠어요.'); tPosts(); } catch (e) { toast(e.message); }
@@ -1615,7 +1706,7 @@ document.addEventListener('paste', e => {
 });
 $('#tExSave').onclick = async () => {
   if (!T.ex.full && (T.cls && T.cls.mode === 'self')) { toast('예시 캡처 사진을 먼저 골라 주세요.'); return; }
-  if (!parseYouTube($('#tYt').value)) { toast('유튜브 영상 링크를 확인해 주세요.'); return; }
+  if (!linkInfo($('#tYt').value)) { toast('영상·게시물 링크를 확인해 주세요.'); return; }
   try {
     await api.req('PUT', `class/${encodeURIComponent(T.code)}/example`, { url: $('#tYt').value.trim(), note: $('#tNote').value.trim(), img: T.ex.full || '', thumb: T.ex.thumb || '' });
     T.ex = { full: null, thumb: null }; $('#tYt').value = ''; $('#tNote').value = ''; $('#tFile').value = '';
@@ -1644,7 +1735,7 @@ function showQr(code, name) {
 }
 $('#tQr').onclick = () => showQr(T.code, $('#tName').value || '우리 반');
 $('#tParent').onclick = async () => {
-  const t = `[${$('#tName').value || '우리 반'} 선플 달기 운동 안내]\n우리 반 아이들이 유튜브 영상에 남길 따뜻한 댓글(선플)을 써서 올렸습니다. 아이들 계정으로는 댓글을 달 수 없어, 가정에서 확인 후 대신 달아 주시면 감사하겠습니다.\n\n1. 주소: ${joinUrl(T.code)}\n2. 학급 코드: ${T.code}\n3. [학부모로 입장] → 자녀 이름 선택\n\n자녀 선플의 [📋 선플 복사] → [▶ 영상 열기]로 유튜브에 댓글을 달아 주시고 [✅ 유튜브에 달았어요]를 눌러 주세요. 학부모 입장에서는 새 글을 쓸 수 없고 💜 가족 응원을 보낼 수 있습니다. 많은 칭찬과 응원 부탁드립니다.`;
+  const t = `[${$('#tName').value || '우리 반'} 선플 달기 운동 안내]\n우리 반 아이들이 유튜브·소셜 미디어 영상에 남길 따뜻한 댓글(선플)을 써서 올렸습니다. 아이들 계정으로는 댓글을 달 수 없어, 가정에서 확인 후 대신 달아 주시면 감사하겠습니다.\n\n1. 주소: ${joinUrl(T.code)}\n2. 학급 코드: ${T.code}\n3. [학부모로 입장] → 자녀 이름 선택\n\n자녀 선플의 [📋 선플 복사] → [🔗 영상·게시물 열기]로 유튜브에 댓글을 달아 주시고 [✅ 댓글 달았어요]를 눌러 주세요. 학부모 입장에서는 새 글을 쓸 수 없고 💜 가족 응원을 보낼 수 있습니다. 많은 칭찬과 응원 부탁드립니다.`;
   if (await copyText(t)) toast('학부모 안내문을 복사했어요! 알림장이나 학급 게시판에 붙여 넣어 주세요.');
 };
 $('#tCopyCode').onclick = async () => { if (await copyText(joinUrl(T.code))) toast('입장 주소를 복사했어요! 학급 게시판에 붙여 넣어 주세요.'); };

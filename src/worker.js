@@ -34,6 +34,20 @@ export function parseYouTube(raw) {
   return id;
 }
 
+export function normUrl(raw) {
+  if (!raw) return null;
+  let s = String(raw).trim();
+  const f = s.match(/https?:\/\/\S+/); if (f) s = f[0];
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try { const u = new URL(s); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || s.length > 1000) return null; return u.href; } catch { return null; }
+}
+function resolveLink(raw) {
+  const vid = parseYouTube(raw);
+  if (vid) return { vid, link: 'https://www.youtube.com/watch?v=' + vid };
+  const link = normUrl(raw);
+  return link ? { vid: '', link } : null;
+}
+
 async function sha(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -79,18 +93,19 @@ function randomCode() {
 }
 
 async function savePost(env, { code, num, name, url, note, img, thumb, imgOptional, noteRequired }) {
-  const vid = parseYouTube(url);
-  if (!vid) throw new Error('유튜브 영상 주소가 올바르지 않아요.');
+  const L = resolveLink(url);
+  if (!L) throw new Error('링크 주소가 올바르지 않아요.');
+  const vid = L.vid;
   const full = String(img || ''), th = String(thumb || '');
   const hasImg = IMG_RE.test(full) && IMG_RE.test(th);
   if (!hasImg && !imgOptional) throw new Error('댓글 캡처 사진을 올려 주세요.');
   if (hasImg && (full.length > MAX_FULL || th.length > MAX_THUMB)) throw new Error('사진이 너무 커요.');
   if (noteRequired && String(note || '').trim().length < 10) throw new Error('내가 쓴 선플을 10자 이상 써 주세요.');
   const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-  const title = await ytTitle(vid);
+  const title = vid ? await ytTitle(vid) : '';
   const created = Date.now();
-  const clean = String(note || '').trim().slice(0, 400);
-  const link = 'https://www.youtube.com/watch?v=' + vid;
+  const clean = String(note || '').trim().slice(0, 5000);
+  const link = L.link;
   const ops = [env.DB.prepare(
     'INSERT INTO posts (id, code, num, name, url, vid, title, note, hearts, fam, posted, img, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?)'
   ).bind(id, code, num, name, link, vid, title, clean, hasImg ? 1 : 0, created)];
@@ -113,6 +128,7 @@ const ALTERS = [
   `ALTER TABLE classes ADD COLUMN mode TEXT NOT NULL DEFAULT 'parent'`,
   `ALTER TABLE posts ADD COLUMN posted INTEGER NOT NULL DEFAULT 0`,
   `ALTER TABLE posts ADD COLUMN img INTEGER NOT NULL DEFAULT 1`,
+  `ALTER TABLE posts ADD COLUMN edited INTEGER NOT NULL DEFAULT 0`,
 ];
 let schemaReady = null;
 function ensureSchema(env) {
@@ -302,6 +318,30 @@ export default {
             if (!st) return err('명단에 없는 번호예요.');
             const par = row.mode !== 'self';
             return json(await savePost(env, { code, num, name: st.name, url: b.url, note: b.note, img: b.img, thumb: b.thumb, imgOptional: par, noteRequired: par }));
+          }
+          // 고치기 (본인 또는 선생님 — 선생님은 언제든 모든 글)
+          if (parts.length === 5 && method === 'PUT') {
+            if (!row) return notFound();
+            const id = parts[4];
+            const post = await env.DB.prepare('SELECT * FROM posts WHERE id = ? AND code = ?').bind(id, code).first();
+            if (!post) return err('글을 찾을 수 없어요.', 404);
+            const b = await req.json();
+            const teacher = await isTeacher(env, req, row);
+            if (!teacher && (post.num === 0 || post.num !== parseInt(b.num, 10))) return err('내 글만 고칠 수 있어요.', 403);
+            const note = String(b.note ?? post.note).trim().slice(0, 5000);
+            if (!teacher && row.mode !== 'self' && note.length < 10) return err('내가 쓴 선플을 10자 이상 써 주세요.');
+            let { url, vid, title } = post;
+            const nu = String(b.url ?? '').trim();
+            if (nu && nu !== post.url) {
+              const L = resolveLink(nu);
+              if (!L) return err('링크 주소가 올바르지 않아요.');
+              url = L.link; vid = L.vid; title = vid ? await ytTitle(vid) : '';
+            }
+            const posted = (note !== post.note || url !== post.url) ? 0 : post.posted;
+            const edited = Date.now();
+            await env.DB.prepare('UPDATE posts SET note = ?, url = ?, vid = ?, title = ?, posted = ?, edited = ? WHERE id = ?')
+              .bind(note, url, vid, title, posted, edited, id).run();
+            return json({ ...post, note, url, vid, title, posted, edited });
           }
           // 지우기 (본인 또는 선생님)
           if (parts.length === 5 && method === 'DELETE') {

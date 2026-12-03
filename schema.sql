@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS posts (
   fam      INTEGER NOT NULL DEFAULT 0,
   posted   INTEGER NOT NULL DEFAULT 0,   -- 부모님이 유튜브에 단 시각
   img      INTEGER NOT NULL DEFAULT 1,   -- 캡처 사진 있음
+  edited   INTEGER NOT NULL DEFAULT 0,   -- 마지막으로 고친 시각
   created  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_posts_code ON posts(code, created);
