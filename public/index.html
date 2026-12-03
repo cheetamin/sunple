@@ -82,7 +82,8 @@ textarea{resize:vertical;min-height:84px;line-height:1.5}
 .deco{position:absolute;bottom:40px;width:clamp(110px,14vw,190px);pointer-events:none;filter:drop-shadow(0 6px 0 rgba(30,10,50,.4))}
 .deco.l{left:4vw}.deco.r{right:4vw}
 @media(max-width:820px){.deco{display:none}}
-.teacher-link{margin-top:18px;background:none;border:none;color:#FFE3F0;font-family:var(--pixel);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-shadow:0 2px 0 var(--line)}
+.tlinks{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px;color:#FFE3F0}
+.teacher-link{background:none;border:none;color:#FFE3F0;font-family:var(--pixel);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-shadow:0 2px 0 var(--line)}
 
 /* ---------- 앱 화면 ---------- */
 #app,#family,#teacher,#admin{max-width:1320px;margin:0 auto;padding:16px 16px 80px}
@@ -544,7 +545,7 @@ body:not(.parent) .parent-only{display:none!important}
       </div>
     </div>
   </div>
-  <button class="teacher-link" id="openTeacher" type="button">선생님 관리실</button>
+  <div class="tlinks"><button class="teacher-link" id="openTeacher" type="button">선생님 관리실</button><span aria-hidden="true">·</span><button class="teacher-link" id="openAdminLink" type="button">전체 관리자</button></div>
 </section>
 
 <!-- ============ 학생 앱 ============ -->
@@ -1763,6 +1764,7 @@ function schoolPicker(box, initial) {
 
 /* ---------- 교사 ---------- */
 const T = { code: '', ex: { full: null, thumb: null } };
+$('#openAdminLink').onclick = () => { location.hash = '#/admin'; openAdmin(); };
 $('#openTeacher').onclick = () => {
   const m = modal(`<img class="cel" src="img/c_teacher.webp" alt=""><h3>선생님 관리실</h3>
     <div class="ttabs"><button class="on" data-t="in" type="button">내 학급 관리</button><button data-t="new" type="button">새 학급 만들기</button></div>
