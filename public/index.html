@@ -254,7 +254,7 @@ p,.hint,.note{word-break:keep-all}
 
 /* 모달 */
 .modal{position:fixed;inset:0;z-index:80;background:rgba(25,10,45,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal .box{width:min(520px,100%);padding:24px;text-align:center;max-height:92vh;overflow:auto}
+.modal .box{position:relative;z-index:82;width:min(520px,100%);padding:24px;text-align:center;max-height:92vh;overflow:auto}
 .modal .box h3{font-family:var(--pixel);font-size:24px;margin:6px 0 8px}
 .modal .box p{font-size:16px;line-height:1.6;margin:0 0 14px}
 .modal .box .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -363,6 +363,21 @@ body:not(.parent) .parent-only{display:none!important}
 .svr .row .b i{display:block;height:100%;background:var(--pink)}
 .svr .row b{font-family:var(--pixel);text-align:right}
 .svr .cm{font-size:14px;background:#FFF8E1;border-radius:10px;padding:6px 10px;margin-top:6px}
+#musicBtn{position:fixed;right:14px;bottom:14px;z-index:70;width:58px;height:58px;border-radius:50%;border:3px solid var(--line);background:#fff;
+  box-shadow:0 4px 0 var(--line);font-size:26px;display:grid;place-items:center;padding:0;transition:transform .1s}
+#musicBtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+#musicBtn.on{background:var(--pink);animation:beat 1.25s ease-in-out infinite}
+#musicBtn .x{position:absolute;right:-4px;top:-4px;font-size:12px;background:var(--ink);color:#fff;border-radius:999px;padding:1px 6px;border:2px solid #fff;font-family:var(--pixel)}
+#musicBtn.on .x{background:var(--gold);color:var(--ink)}
+@keyframes beat{50%{transform:scale(1.08)}}
+#fx{position:fixed;inset:0;z-index:81;pointer-events:none}
+.goal.done{background:linear-gradient(90deg,#FFF4C9,#FFE1EF);border-color:#E0A93A}
+.goal .cheer{display:none;font-size:12px;padding:3px 9px;border-radius:999px;border:2px solid var(--line);background:var(--gold);font-weight:800;cursor:pointer;margin-left:6px}
+.goal.done .cheer{display:inline-block}
+.box.celebrate{background:linear-gradient(180deg,#FFF7D6,#FFE6F3)}
+.celebrate h3{font-size:30px!important;color:var(--pink-d)}
+.celebrate .big{font-family:var(--pixel);font-size:54px;color:var(--pink);text-shadow:0 3px 0 var(--line);margin:4px 0}
+@media(prefers-reduced-motion:reduce){#musicBtn.on{animation:none}}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -370,6 +385,8 @@ body:not(.parent) .parent-only{display:none!important}
 <body>
 <div id="bg" class="login"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<button id="musicBtn" type="button" aria-pressed="false" title="배경 음악 켜기/끄기">🎵<span class="x">OFF</span></button>
 <div id="demo" class="hidden">체험판이에요 · 기록은 이 기기에만 저장돼요 (QR 입장은 실제 서버판에서 작동해요)</div>
 
 <!-- ============ 입장 ============ -->
@@ -433,7 +450,7 @@ body:not(.parent) .parent-only{display:none!important}
       <div class="stat"><img src="img/heart_chat.webp" alt=""><div><div class="n" id="sPosts">0</div><div class="l">우리 반 선플</div></div></div>
       <div class="stat"><img src="img/heart.webp" alt=""><div><div class="n" id="sHearts">0</div><div class="l">친구 하트</div></div></div>
       <div class="stat"><img src="img/home.webp" alt=""><div><div class="n" id="sFam">0</div><div class="l">가족 응원</div></div></div>
-      <div class="stat goal"><div class="row"><span>🎯 우리 반 공동 목표</span><span><b id="gNow" style="color:var(--pink)">0</b> / <span id="gMax">100</span>개</span></div><div class="bar"><i id="gBar"></i></div></div>
+      <div class="stat goal"><div class="row"><span>🎯 우리 반 공동 목표<button class="cheer" id="cheerAgain" type="button">🎉 축하 다시 보기</button></span><span><b id="gNow" style="color:var(--pink)">0</b> / <span id="gMax">100</span>개</span></div><div class="bar"><i id="gBar"></i></div></div>
     </div>
     <div class="vhead">
       <h2><img src="img/heart_chat.webp" alt="">우리 반 선플 벽</h2>
@@ -1037,6 +1054,7 @@ function updateStats() {
   $('#pPosts').textContent = mine.length;
   $('#pHearts').textContent = mine.reduce((a, p) => a + p.hearts, 0);
   $('#pFam').textContent = mine.reduce((a, p) => a + p.fam, 0);
+  checkGoal();
 }
 function renderWall() {
   let list = S.posts.slice();
@@ -1170,6 +1188,128 @@ async function openFamily(code, num) {
     $('#famWall').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
   }
 }
+
+/* ---------- 배경 음악 (직접 만든 오르골 멜로디 · Web Audio) ---------- */
+const Music = (() => {
+  let ctx = null, master = null, timer = null, on = false, step = 0, nextT = 0;
+  const BPM = 92, Q = 60 / BPM;            // 4분음표 길이
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  // 멜로디 (8마디, 8분음표 단위 · null = 쉼)
+  const C5 = 72, D5 = 74, E5 = 76, F5 = 77, G5 = 79, A5 = 81, B5 = 83, C6 = 84, D6 = 86, E6 = 88, A4 = 69, B4 = 71, G4 = 67;
+  const MEL = [
+    E5, null, G5, null, C6, null, G5, A5,     G5, null, E5, null, C5, null, D5, null,
+    F5, null, A5, null, C6, null, A5, null,   G5, null, F5, E5, D5, null, null, null,
+    E5, null, G5, null, E6, null, D6, C6,     A5, null, C6, null, E5, null, G5, null,
+    F5, null, E5, null, D5, null, C5, D5,     C5, null, null, null, G4, B4, D5, null,
+  ];
+  // 반주 화음 (한 마디씩): C - Am - F - G - C - Am - F - G(→C)
+  const CH = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59], [48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];
+  function bell(t, m, vol, dur) {           // 오르골 같은 종소리
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = hz(m); o2.frequency.value = hz(m) * 2;
+    const g2 = ctx.createGain(); g2.gain.value = 0.18;
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function pad(t, m, vol, dur) {            // 부드러운 반주
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = hz(m);
+    o.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function schedule() {
+    while (nextT < ctx.currentTime + 0.25) {
+      const i = step % MEL.length, bar = Math.floor(i / 8), e = Q / 2;
+      if (MEL[i] != null) bell(nextT, MEL[i], 0.16, 1.1);
+      if (i % 8 === 0) pad(nextT, CH[bar][0] - 12 + 12, 0.07, Q * 4);           // 베이스
+      if (i % 2 === 0) { const c = CH[bar]; pad(nextT, c[1 + ((i / 2) % 2)] + 12, 0.025, Q * 0.9); } // 잔잔한 아르페지오
+      if (i % 32 === 31) bell(nextT, 96, 0.04, 1.6);                              // 반짝
+      nextT += e; step++;
+    }
+  }
+  function start() {
+    try {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
+      ctx.resume(); step = 0; nextT = ctx.currentTime + 0.08; clearInterval(timer); timer = setInterval(schedule, 90); schedule(); on = true;
+    } catch { on = false; }
+    return on;
+  }
+  function stop() { clearInterval(timer); timer = null; on = false; if (ctx) ctx.suspend(); }
+  function fanfare() {                     // 목표 달성 축하음
+    try {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
+      ctx.resume(); const t = ctx.currentTime + 0.05;
+      [[C5, 0], [E5, .14], [G5, .28], [C6, .42], [G5, .62], [C6, .76], [E6, .9]].forEach(([m, d]) => bell(t + d, m, 0.22, 1.2));
+      [48, 55, 64].forEach(m => pad(t + .9, m + 12, 0.05, 1.6));
+    } catch {}
+  }
+  return { start, stop, fanfare, get on() { return on; } };
+})();
+const mBtn = $('#musicBtn');
+function setMusic(v) {
+  const ok = v ? Music.start() : (Music.stop(), false);
+  mBtn.classList.toggle('on', ok); mBtn.setAttribute('aria-pressed', ok); $('.x', mBtn).textContent = ok ? 'ON' : 'OFF';
+  store.set('sunple_music', ok);
+}
+mBtn.onclick = () => { setMusic(!Music.on); toast(Music.on ? '🎵 배경 음악을 켰어요' : '🔇 배경 음악을 껐어요'); };
+// 지난번에 켜 두었다면, 화면을 처음 누를 때 다시 켜요 (브라우저는 클릭 전 소리를 막아요)
+if (store.get('sunple_music', false)) document.addEventListener('pointerdown', function once(e) { if (e.target.closest('#musicBtn')) return; document.removeEventListener('pointerdown', once); if (!Music.on) setMusic(true); });
+
+/* ---------- 목표 달성 축하 (폭죽 · 반짝이) ---------- */
+const FX = (() => {
+  const cv = $('#fx'), g = cv.getContext('2d'); let parts = [], raf = 0, until = 0;
+  const COLS = ['#E94B9C', '#FFD76A', '#7B4FD6', '#FF8CC6', '#3FBF9B', '#FFFFFF', '#A987F0'];
+  const fit = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  function burst(x, y, n = 60) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5.5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 40, c: COLS[i % COLS.length], k: Math.random() < .25 ? 'h' : (Math.random() < .5 ? 's' : 'r'), r: 3 + Math.random() * 4, rot: Math.random() * 6 }); }
+  }
+  function rain(n = 90) {
+    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, vx: (Math.random() - .5) * 1.5, vy: 2 + Math.random() * 2.5, life: 260, c: COLS[i % COLS.length], k: Math.random() < .3 ? 'h' : 'r', r: 4 + Math.random() * 4, rot: Math.random() * 6, fall: 1 });
+  }
+  function heart(x, y, r) { g.beginPath(); g.moveTo(x, y + r * .3); g.bezierCurveTo(x, y - r * .5, x - r, y - r * .5, x - r, y + r * .1); g.bezierCurveTo(x - r, y + r * .6, x, y + r, x, y + r * 1.2); g.bezierCurveTo(x, y + r, x + r, y + r * .6, x + r, y + r * .1); g.bezierCurveTo(x + r, y - r * .5, x, y - r * .5, x, y + r * .3); g.fill(); }
+  function star(x, y, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .35 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+  function tick(now) {
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    if (now < until && Math.random() < .07) burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .35), 50);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.rot += .08;
+      if (p.fall) { p.vx += Math.sin(p.rot) * .05; } else { p.vy += .09; p.vx *= .985; p.vy *= .985; }
+      p.life--; g.globalAlpha = Math.min(1, p.life / 40); g.fillStyle = p.c;
+      if (p.k === 'h') heart(p.x, p.y, p.r * 1.2); else if (p.k === 's') star(p.x, p.y, p.r * 1.3);
+      else { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore(); }
+    }
+    g.globalAlpha = 1;
+    if (parts.length || now < until) raf = requestAnimationFrame(tick); else { g.clearRect(0, 0, innerWidth, innerHeight); raf = 0; }
+  }
+  function play(ms = 5000) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 1200;
+    fit(); until = performance.now() + ms; rain(); burst(innerWidth / 2, innerHeight * .3, 90);
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  addEventListener('resize', () => { if (raf) fit(); });
+  return { play };
+})();
+function celebrate() {
+  FX.play(); Music.fanfare();
+  const n = S.posts.length;
+  modal(`<img class="cel" src="img/trophy.webp" alt="" style="height:96px"><h3>🎉 우리 반 목표 달성! 🎉</h3>
+    <div class="big">${n}개</div>
+    <p><b>${esc(S.cls.name)}</b> 친구들이 함께 모은 따뜻한 선플이<br>공동 목표 <b>${S.cls.goal}개</b>를 넘었어요!<br>모두 정말 멋져요 💗</p>
+    <div class="acts"><button class="pbtn pink" data-close>고마워요!</button><button class="pbtn gold" data-more>🎆 폭죽 한 번 더</button></div>`, 'celebrate');
+  const m = $$('.modal').pop(); const more = m && $('[data-more]', m);
+  if (more) more.onclick = () => { FX.play(3000); Music.fanfare(); };
+}
+function checkGoal() {
+  if (!S.cls || !S.me) return;
+  const done = S.posts.length >= S.cls.goal;
+  $('#v-wall .goal').classList.toggle('done', done);
+  const key = `sunple_goal_${S.cls.code}_${S.cls.goal}`;
+  if (done && !store.get(key, false)) { store.set(key, true); setTimeout(celebrate, 500); }
+}
+$('#cheerAgain').onclick = celebrate;
 
 /* ---------- 만족도 조사 ---------- */
 const SURVEY = {
