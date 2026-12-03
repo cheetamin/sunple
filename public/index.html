@@ -442,6 +442,14 @@ body:not(.parent) .parent-only{display:none!important}
 .exfold summary span::after{content:" ▼"}
 .exfold[open] summary span{font-size:0}.exfold[open] summary span::after{content:"접기 ▲";font-size:12px}
 .card .note.big{max-height:300px;overflow:auto}
+.gfold{background:#F5EEFF;border-color:var(--purple)}
+.gfold summary small{font-family:var(--body);font-size:12px;color:var(--ink2);font-weight:700}
+.gfold summary span{color:var(--purple-d)}
+.gfold .guide{border:none;box-shadow:none;background:transparent;padding:12px 0 4px;margin:0}
+.guide h3 .gt{display:flex;align-items:center;gap:8px}
+.gfold .guide h3 .gt{display:none}
+.gfold .guide h3{margin-bottom:8px}
+@media(max-width:600px){.gfold summary small{display:none}}
 .yt .th.sns{display:grid;place-items:center;font-size:28px;background:#FFF0F6}
 .yt .th.sns::before,.yt .th.sns::after{display:none}
 .card .edit{margin-left:auto;background:#FFF6FB;border:2px solid var(--line);border-radius:10px;font-size:15px;padding:3px 7px;box-shadow:0 2px 0 var(--line)}
@@ -544,7 +552,10 @@ body:not(.parent) .parent-only{display:none!important}
       <h2><img src="img/pencil.webp" alt="">선플 올리기</h2>
       <p class="hint" id="upHint">소셜 미디어에 남긴 내 선플을 두 가지로 인증해요.</p>
     </div>
-    <div class="guide" id="guideUp"></div>
+    <details class="exfold gfold" id="guideFold">
+      <summary><img src="img/heart_chat.webp" alt="">💬 이렇게 댓글을 남겨요 <small>댓글 틀 · 시작 문장 · 선플 약속</small><span>눌러서 펼치기</span></summary>
+      <div class="guide" id="guideUp"></div>
+    </details>
     <details class="exfold hidden" id="exFold">
       <summary><img src="img/c_teacher.webp" alt="">📌 선생님 예시 보기 <span>눌러서 펼치기</span></summary>
       <div class="ex-wrap" id="exUp" style="margin:12px 0 0"></div>
@@ -970,7 +981,7 @@ const guideText = () => (S.cls && S.cls.guide && S.cls.guide.trim()) || DEFAULT_
 function guideHtml(withBtn = true) {
   const t = guideText();
   const body = esc(t).replace(/\n?[ \t]*\(([^)]*)\)[ \t]*\n?/g, '<span class="mine">✍️ $1</span>');
-  return `<h3><img src="img/heart_chat.webp" alt="">이렇게 댓글을 남겨요 ${withBtn ? '<button class="pbtn sm purple" data-copyg type="button">📋 댓글 틀 복사</button>' : ''}</h3>
+  return `<h3><span class="gt"><img src="img/heart_chat.webp" alt="">이렇게 댓글을 남겨요</span> ${withBtn ? '<button class="pbtn sm purple" data-copyg type="button">📋 댓글 틀 복사</button>' : ''}</h3>
   <div class="gbody">
     <div class="ytc"><div class="dot">🙂</div><div><div class="id">@나의계정 · 방금 전</div><div class="txt">${body}</div></div></div>
     <div class="tips">
