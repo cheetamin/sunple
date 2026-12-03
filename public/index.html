@@ -85,7 +85,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.5}
 .teacher-link{margin-top:18px;background:none;border:none;color:#FFE3F0;font-family:var(--pixel);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-shadow:0 2px 0 var(--line)}
 
 /* ---------- 앱 화면 ---------- */
-#app,#family,#teacher{max-width:1320px;margin:0 auto;padding:16px 16px 80px}
+#app,#family,#teacher,#admin{max-width:1320px;margin:0 auto;padding:16px 16px 80px}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:14px}
 .top .logo{font-size:clamp(26px,3.6vw,44px)}
 .ribbon{justify-self:start;font-family:var(--pixel);background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:0 4px 0 var(--line);
@@ -382,7 +382,7 @@ body:not(.parent) .parent-only{display:none!important}
 @media(prefers-reduced-motion:reduce){#musicBtn.on{animation:none}}
 /* ---------- 모션 그래픽 ---------- */
 #motion{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#login,#app,#family,#teacher{position:relative;z-index:1}
+#login,#app,#family,#teacher,#admin{position:relative;z-index:1}
 .tw{position:absolute;width:6px;height:6px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.8s ease-in-out infinite;opacity:0}
 .tw.g{background:var(--gold)}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1.25)}}
@@ -787,6 +787,37 @@ body:not(.parent) .parent-only{display:none!important}
   </main>
 </section>
 
+<!-- ============ 전체 관리자 ============ -->
+<section id="admin" class="hidden">
+  <header class="top">
+    <div class="ribbon"><img src="img/crown.webp" alt="">전체 관리자</div>
+    <div class="logo" style="font-size:clamp(24px,3vw,38px)"><span class="h">♥</span> 선플 <span class="y">달기</span> 운동 <span class="h">♥</span></div>
+    <div class="me"><button class="pbtn sm" id="aExit" type="button"><img src="img/exit.webp" alt="">나가기</button></div>
+  </header>
+  <main class="panel view" id="aLogin" style="max-width:460px;margin:40px auto;text-align:center">
+    <img src="img/crown.webp" alt="" style="height:70px">
+    <h2 class="ttl" style="margin:8px 0">전체 관리자 로그인</h2>
+    <p class="hint" style="margin-bottom:12px">모든 학급의 만족도 조사와 참여 현황을 봐요.</p>
+    <form id="aForm" style="display:flex;gap:8px"><input type="password" id="aPin" placeholder="관리자 비밀번호" autocomplete="current-password"><button class="pbtn pink" type="submit">확인</button></form>
+    <div class="msg" id="aMsg"></div>
+  </main>
+  <main class="panel view hidden" id="aDash">
+    <div class="sumstats" id="aStats"></div>
+    <div class="vhead"><h2 style="font-size:22px">📋 만족도 조사 (전체 학급)</h2>
+      <div class="chips"><select id="aClass" style="border:3px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-family:var(--body);background:#fff"></select>
+        <button class="pbtn sm" id="aCopy" type="button">📋 응답 전체 복사 (엑셀)</button></div></div>
+    <div class="t-grid" style="grid-template-columns:1fr 1fr">
+      <div class="tcard"><h3><img src="img/c_cheer_boy.webp" alt="">학생 <span id="aSn" style="color:var(--pink)"></span></h3><div class="svr" id="aSv"></div></div>
+      <div class="tcard"><h3><img src="img/c_heart_bubble.webp" alt="">학부모 <span id="aPn" style="color:var(--pink)"></span></h3><div class="svr" id="aPv"></div></div>
+    </div>
+    <div class="vhead"><h2 style="font-size:22px">🏫 학급별 현황</h2><button class="pbtn sm" id="aCopyCls" type="button">📋 학급별 표 복사 (엑셀)</button></div>
+    <div class="sumwrap"><table class="sumtbl" id="aTbl"></table></div>
+    <p class="hint" style="margin-top:8px;font-size:13px">개인정보 보호를 위해 관리자 화면에는 학생 이름 없이 학급과 번호만 보여요.</p>
+    <details class="exfold" style="margin-top:16px"><summary>🔑 관리자 비밀번호 바꾸기 <span>눌러서 펼치기</span></summary>
+      <div style="display:flex;gap:8px;margin-top:10px;max-width:480px"><input type="password" id="aNew" placeholder="새 비밀번호 (6자리 이상)" autocomplete="new-password"><button class="pbtn sm pink" id="aSaveNew" type="button">바꾸기</button></div></details>
+  </main>
+</section>
+
 <div class="modal hidden" id="lightbox"><img alt="댓글 캡처 크게 보기"></div>
 
 <script src="js/qrcode.js"></script>
@@ -868,6 +899,7 @@ const api = {
     if (this.mode === 'demo') return demo.handle(method, path, body, extra);
     const headers = { 'content-type': 'application/json' };
     if (this.pin) headers['x-teacher-pin'] = this.pin;
+    if (this.adminPin) headers['x-admin-pin'] = this.adminPin;
     const r = await fetch('api/' + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({ error: '서버 응답을 읽을 수 없어요.' }));
     if (!r.ok) throw new Error(j.error || '오류가 났어요.');
@@ -934,6 +966,17 @@ const demo = {
       return post;
     };
     const delPost = (i) => { delete db.images[db.posts[i].id]; db.posts.splice(i, 1); };
+    if (p[0] === 'admin') {
+      api.adminPin === (db.adminPin || '0000') || fail('관리자 비밀번호가 맞지 않아요. (체험판: 0000)');
+      if (p[1] === 'login') return { ok: true };
+      if (p[1] === 'pin') { (body.newPin || '').length >= 6 || fail('새 비밀번호는 6자리 이상으로 정해 주세요.'); db.adminPin = body.newPin; this.save(); return { ok: true }; }
+      if (p[1] === 'overview') {
+        const classes = Object.values(db.classes).map(c => { const ps = db.posts.filter(x => x.code === c.code && x.num > 0);
+          return { code: c.code, name: c.name, goal: c.goal, mode: c.mode || 'parent', students: c.roster.length, posts: ps.length, joined: new Set(ps.map(x => x.num)).size, done: ps.filter(x => x.posted).length, last: ps.reduce((a, x) => Math.max(a, x.created), 0) }; });
+        const surveys = Object.values(db.surveys || {}).map(r => ({ code: r.code, className: (db.classes[r.code] || {}).name || '', role: r.role, num: r.num, answers: r.answers, comment: r.comment, created: r.created }));
+        return { classes, surveys };
+      }
+    }
     if (p[0] === 'classes' && method === 'POST') {
       const name = (body.name || '').trim(); name || fail('학급 이름을 적어 주세요.');
       (body.pin || '').length >= 4 || fail('선생님 비밀번호는 4자리 이상으로 정해 주세요.');
@@ -1091,7 +1134,7 @@ function modal(html, cls = '') {
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); });
   document.body.appendChild(m); return m;
 }
-const show = (id) => { ['login','app','family','teacher'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); $('#bg').className = id === 'login' ? 'login' : 'home'; window.scrollTo(0, 0); };
+const show = (id) => { ['login','app','family','teacher','admin'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); $('#bg').className = id === 'login' ? 'login' : 'home'; window.scrollTo(0, 0); };
 function familyUrl(code, num) { return location.origin + location.pathname + `#/family/${encodeURIComponent(code)}/${num}`; }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; }
@@ -1979,10 +2022,71 @@ $('#tSave').onclick = async () => {
 };
 $('#tExit').onclick = () => { api.pin = ''; T.code = ''; sumOpen.clear(); $('.ttabbar .tt[data-tv=set]').click(); goLogin(); };
 
+/* ---------- 전체 관리자 ---------- */
+let AD = { classes: [], surveys: [] };
+function openAdmin() { show('admin'); $('#aLogin').classList.toggle('hidden', !!api.adminPin); $('#aDash').classList.toggle('hidden', !api.adminPin); if (api.adminPin) aLoad(); else setTimeout(() => $('#aPin').focus(), 50); }
+$('#aForm').onsubmit = async (e) => {
+  e.preventDefault(); api.adminPin = $('#aPin').value.trim();
+  try { await api.req('POST', 'admin/login', {}); $('#aPin').value = ''; openAdmin(); }
+  catch (er) { api.adminPin = ''; $('#aMsg').textContent = er.message; }
+};
+$('#aExit').onclick = () => { api.adminPin = ''; try { history.replaceState(null, '', location.pathname); } catch {} goLogin(); };
+async function aLoad() {
+  try { AD = await api.req('GET', 'admin/overview'); } catch (e) { toast(e.message); return; }
+  const sel = $('#aClass'), cur = sel.value;
+  sel.innerHTML = '<option value="">모든 학급</option>' + AD.classes.map(c => `<option value="${esc(c.code)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
+  sel.value = cur; aRender();
+}
+$('#aClass').onchange = () => aRender();
+function svBlock(role, list) {
+  const C = SURVEY[role];
+  if (!list.length) return `<p class="hint">아직 응답이 없어요.</p>`;
+  return C.qs.map((q, i) => { const avg = list.reduce((a, r) => a + (r.answers[i] || 0), 0) / list.length;
+    return `<div class="row"><span>${i + 1}. ${q}</span><div class="b"><i style="width:${avg / 5 * 100}%"></i></div><b>${avg.toFixed(2)}</b></div>`; }).join('')
+    + `<div class="row" style="font-weight:800"><span>전체 평균</span><div class="b"><i style="width:${list.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / list.length / 5 * 100}%"></i></div><b>${(list.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / list.length).toFixed(2)}</b></div>`
+    + list.filter(r => r.comment).map(r => `<div class="cm"><b>${esc(r.className)} ${r.num}번${role === 'parent' ? ' 학부모' : ''}</b> · ${esc(r.comment)}</div>`).join('');
+}
+function aRender() {
+  const code = $('#aClass').value;
+  const sv = AD.surveys.filter(r => !code || r.code === code), cls = AD.classes.filter(c => !code || c.code === code);
+  const st = sv.filter(r => r.role === 'student'), pa = sv.filter(r => r.role === 'parent');
+  const stud = cls.reduce((a, c) => a + c.students, 0), posts = cls.reduce((a, c) => a + c.posts, 0), joined = cls.reduce((a, c) => a + c.joined, 0);
+  $('#aStats').innerHTML = `
+    <div class="st"><b>${cls.length}</b><span>학급</span></div>
+    <div class="st"><b>${joined} / ${stud}</b><span>참여 학생 / 전체 학생</span></div>
+    <div class="st"><b>${posts}</b><span>올라온 선플</span></div>
+    <div class="st"><b>${st.length} · ${pa.length}</b><span>만족도 응답 (학생 · 학부모)</span></div>`;
+  $('#aSn').textContent = `(${st.length}명)`; $('#aPn').textContent = `(${pa.length}명)`;
+  $('#aSv').innerHTML = svBlock('student', st); $('#aPv').innerHTML = svBlock('parent', pa);
+  const avg = (l) => l.length ? (l.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / l.length).toFixed(2) : '-';
+  $('#aTbl').innerHTML = `<tr><th>학급 코드</th><th style="text-align:left">학급 이름</th><th>학생</th><th>참여</th><th>선플</th><th>공동 목표</th><th>댓글 방식</th><th>학생 응답 (평균)</th><th>학부모 응답 (평균)</th><th>마지막 선플</th></tr>`
+    + (AD.classes.length ? AD.classes.map(c => { const s1 = AD.surveys.filter(r => r.code === c.code && r.role === 'student'), s2 = AD.surveys.filter(r => r.code === c.code && r.role === 'parent');
+      return `<tr class="${code && code !== c.code ? 'zero' : ''}"><td>${esc(c.code)}</td><td class="nm">${esc(c.name)}</td><td>${c.students}</td><td>${c.joined}</td><td class="cnt"><b>${c.posts}</b></td><td>${c.posts} / ${c.goal}${c.posts >= c.goal ? ' 🎉' : ''}</td><td>${c.mode === 'self' ? '학생 직접' : '부모님 대신'}</td><td>${s1.length} (${avg(s1)})</td><td>${s2.length} (${avg(s2)})</td><td>${fdate(c.last)}</td></tr>`; }).join('')
+      : '<tr><td colspan="10" style="padding:20px">아직 학급이 없어요.</td></tr>');
+}
+$('#aCopy').onclick = async () => {
+  const code = $('#aClass').value, sv = AD.surveys.filter(r => !code || r.code === code);
+  if (!sv.length) { toast('복사할 응답이 없어요.'); return; }
+  const head = ['학급 코드', '학급 이름', '구분', '번호', ...[1, 2, 3, 4, 5].map(i => '문항' + i), '평균', '의견', '응답 날짜'];
+  const rows = sv.map(r => [r.code, r.className, r.role === 'parent' ? '학부모' : '학생', r.num, ...[0, 1, 2, 3, 4].map(i => r.answers[i] || ''), (r.answers.reduce((a, b) => a + b, 0) / r.answers.length).toFixed(2), String(r.comment || '').replace(/[\t\r\n]+/g, ' '), new Date(r.created).toLocaleDateString('ko-KR')]);
+  const qs = ['', '[문항 안내] 학생: ' + SURVEY.student.qs.map((q, i) => (i + 1) + '. ' + q).join(' / '), '[문항 안내] 학부모: ' + SURVEY.parent.qs.map((q, i) => (i + 1) + '. ' + q).join(' / ')];
+  if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n') + '\n' + qs.join('\n'))) toast(`응답 ${sv.length}개를 복사했어요! 엑셀에 붙여 넣어 주세요.`);
+};
+$('#aCopyCls').onclick = async () => {
+  const head = ['학급 코드', '학급 이름', '학생 수', '참여 학생', '선플 수', '공동 목표', '부모님 댓글 완료', '학생 응답', '학부모 응답'];
+  const rows = AD.classes.map(c => [c.code, c.name, c.students, c.joined, c.posts, c.goal, c.done, AD.surveys.filter(r => r.code === c.code && r.role === 'student').length, AD.surveys.filter(r => r.code === c.code && r.role === 'parent').length]);
+  if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n'))) toast('학급별 표를 복사했어요!');
+};
+$('#aSaveNew').onclick = async () => {
+  const np = $('#aNew').value.trim();
+  try { await api.req('POST', 'admin/pin', { newPin: np }); api.adminPin = np; $('#aNew').value = ''; toast('관리자 비밀번호를 바꿨어요!'); } catch (e) { toast(e.message); }
+};
+
 /* ---------- 시작 ---------- */
 async function route() {
   const h = location.hash.match(/^#\/family\/([^/]+)\/(\d+)/);
   if (h) return openFamily(decodeURIComponent(h[1]).toUpperCase(), +h[2]);
+  if (/^#\/admin/.test(location.hash)) return openAdmin();
   const j = location.hash.match(/^#\/join\/([^/?#]+)/);
   if (j) {
     const code = decodeURIComponent(j[1]).toUpperCase();

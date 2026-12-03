@@ -53,6 +53,14 @@ async function sha(text) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 const pinHash = (code, pin) => sha('sunple:' + code + ':' + pin);
+const adminHash = (pin) => sha('sunple-admin:' + pin);
+async function isAdmin(env, req) {
+  const pin = req.headers.get('x-admin-pin') || '';
+  if (!pin) return false;
+  if (env.TEACHER_PIN && pin === env.TEACHER_PIN) return true;
+  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'admin_pin'").first();
+  return !!row && row.value === (await adminHash(pin));
+}
 
 async function getRow(env, code) {
   return env.DB.prepare('SELECT * FROM classes WHERE code = ?').bind(code).first();
@@ -122,6 +130,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, full TEXT NOT NULL, thumb TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS surveys (id TEXT PRIMARY KEY, code TEXT NOT NULL, role TEXT NOT NULL, num INTEGER NOT NULL, name TEXT NOT NULL DEFAULT '', answers TEXT NOT NULL, comment TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_surveys_code ON surveys(code, role)`,
+  `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 ];
 // 나중에 추가된 칸 (이미 있으면 그냥 넘어가요)
 const ALTERS = [
@@ -151,6 +160,34 @@ export default {
       const method = req.method;
 
       if (parts[1] === 'ping') return json({ ok: true });
+
+      // 전체 관리자
+      if (parts[1] === 'admin') {
+        if (!(await isAdmin(env, req))) return err('관리자 비밀번호가 맞지 않아요.', 401);
+        if (parts[2] === 'login' && method === 'POST') return json({ ok: true });
+        if (parts[2] === 'pin' && method === 'POST') {
+          const b = await req.json().catch(() => ({}));
+          if (String(b.newPin || '').length < 6) return err('새 비밀번호는 6자리 이상으로 정해 주세요.');
+          await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('admin_pin', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(await adminHash(String(b.newPin))).run();
+          return json({ ok: true });
+        }
+        if (parts[2] === 'overview' && method === 'GET') {
+          const { results: cls } = await env.DB.prepare('SELECT code, name, goal, roster, mode, updated FROM classes ORDER BY code').all();
+          const { results: ps } = await env.DB.prepare('SELECT code, num, COUNT(*) AS n, SUM(CASE WHEN posted > 0 THEN 1 ELSE 0 END) AS done, MIN(created) AS first, MAX(created) AS last FROM posts WHERE num > 0 GROUP BY code, num').all();
+          const { results: sv } = await env.DB.prepare('SELECT code, role, num, answers, comment, created FROM surveys ORDER BY created DESC').all();
+          const classes = cls.map((c) => {
+            const mine = ps.filter((p) => p.code === c.code);
+            return { code: c.code, name: c.name, goal: c.goal, mode: c.mode || 'parent', students: JSON.parse(c.roster || '[]').length,
+              posts: mine.reduce((a, p) => a + p.n, 0), joined: mine.length, done: mine.reduce((a, p) => a + (p.done || 0), 0),
+              first: mine.reduce((a, p) => Math.min(a, p.first), Infinity), last: mine.reduce((a, p) => Math.max(a, p.last), 0) };
+          }).map((c) => ({ ...c, first: Number.isFinite(c.first) ? c.first : 0 }));
+          const names = Object.fromEntries(cls.map((c) => [c.code, c.name]));
+          // 개인정보 보호: 학생 이름 없이 학급·번호만
+          const surveys = sv.map((r) => ({ code: r.code, className: names[r.code] || '', role: r.role, num: r.num, answers: JSON.parse(r.answers), comment: r.comment, created: r.created }));
+          return json({ classes, surveys });
+        }
+        return err('없는 주소예요.', 404);
+      }
 
       // 새 학급 만들기
       if (parts[1] === 'classes' && method === 'POST') {
