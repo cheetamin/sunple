@@ -347,18 +347,28 @@ export default {
 
         // 만족도 조사
         if (parts[3] === 'survey' && method === 'GET') {
-          const role = url.searchParams.get('role') === 'parent' ? 'parent' : 'student';
-          const num = parseInt(url.searchParams.get('num') || '0', 10);
+          const qr = url.searchParams.get('role');
+          const role = qr === 'parent' ? 'parent' : qr === 'teacher' ? 'teacher' : 'student';
+          const num = role === 'teacher' ? 0 : parseInt(url.searchParams.get('num') || '0', 10);
           const r = await env.DB.prepare('SELECT id FROM surveys WHERE id = ?').bind(`${code}:${role}:${num}`).first();
           return json({ done: !!r });
         }
         if (parts[3] === 'survey' && method === 'POST') {
           if (!row) return notFound();
           const b = await req.json();
-          const role = b.role === 'parent' ? 'parent' : 'student';
-          const num = parseInt(b.num, 10);
-          const st = JSON.parse(row.roster).find((s) => s.num === num);
-          if (!st) return err('명단에 없는 번호예요.');
+          const role = b.role === 'parent' ? 'parent' : b.role === 'teacher' ? 'teacher' : 'student';
+          let num, st;
+          if (role === 'teacher') {
+            // 선생님 설문: 학급 선플이 10개 이상일 때, 선생님 비밀번호가 맞아야 해요
+            if (!(await isTeacher(env, req, row))) return err('선생님 비밀번호가 필요해요.', 401);
+            const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM posts WHERE code = ? AND num > 0').bind(code).first();
+            if ((cnt && cnt.n) < 10) return err('학급 선플이 10개 이상 모이면 참여할 수 있어요.');
+            num = 0; st = { name: '담임 선생님' };
+          } else {
+            num = parseInt(b.num, 10);
+            st = JSON.parse(row.roster).find((s) => s.num === num);
+            if (!st) return err('명단에 없는 번호예요.');
+          }
           const answers = (Array.isArray(b.answers) ? b.answers : []).map((v) => Math.max(1, Math.min(5, parseInt(v, 10) || 0)));
           if (answers.length < 1 || answers.length > 10) return err('답을 모두 골라 주세요.');
           await env.DB.prepare('INSERT OR REPLACE INTO surveys (id, code, role, num, name, answers, comment, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')

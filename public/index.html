@@ -773,6 +773,7 @@ body:not(.parent) .parent-only{display:none!important}
             <button class="pbtn sm" id="svCopy" type="button" style="margin-left:auto">표로 복사 (엑셀)</button></div>
           <div class="svr" id="svBox"></div>
           <p class="hint" style="margin-top:8px;font-size:13px">학생은 선플을 1개 이상 올리면, 학부모는 자녀 선플에 💜 응원을 누르면 조사 창이 떠요. 1인 1응답이에요.</p>
+          <div id="tSvWrap" class="hint" style="margin-top:10px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
         </div>
         <div class="vhead"><h2 style="font-size:22px">올라온 선플 <span id="tCount" style="color:var(--pink)"></span></h2><p class="hint">잘못 올린 글은 지울 수 있어요.</p></div>
         <div class="tlist" id="tList"></div>
@@ -818,11 +819,12 @@ body:not(.parent) .parent-only{display:none!important}
     <div class="vhead"><h2 style="font-size:22px">📋 만족도 조사 (전체 학급)</h2>
       <div class="chips"><select id="aClass" style="border:3px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-family:var(--body);background:#fff"></select>
         <button class="pbtn sm" id="aCopy" type="button">📋 응답 전체 복사 (엑셀)</button></div></div>
-    <div class="t-grid" style="grid-template-columns:1fr 1fr">
+    <div class="t-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
       <div class="tcard"><h3><img src="img/c_cheer_boy.webp" alt="">학생 <span id="aSn" style="color:var(--pink)"></span></h3><div class="svr" id="aSv"></div></div>
       <div class="tcard"><h3><img src="img/c_heart_bubble.webp" alt="">학부모 <span id="aPn" style="color:var(--pink)"></span></h3><div class="svr" id="aPv"></div></div>
+      <div class="tcard"><h3><img src="img/happy_laptop.webp" alt="">선생님 <span id="aTn" style="color:var(--pink)"></span></h3><div class="svr" id="aTv"></div></div>
     </div>
-    <div class="vhead"><h2 style="font-size:22px">🏫 학급별 현황</h2><button class="pbtn sm" id="aCopyCls" type="button">📋 학급별 표 복사 (엑셀)</button></div>
+    <div class="vhead"><h2 style="font-size:22px">🏫 학급별 현황 <span id="aCn" style="color:var(--pink)"></span></h2><button class="pbtn sm" id="aCopyCls" type="button">📋 학급별 표 복사 (엑셀)</button></div>
     <div class="sumwrap"><table class="sumtbl" id="aTbl"></table></div>
     <p class="hint" style="margin-top:8px;font-size:13px">개인정보 보호를 위해 관리자 화면에는 학생 이름 없이 학급과 번호만 보여요.</p>
     <p class="hint" style="font-size:13px">🔑 관리자 비밀번호는 운영자만 알고 있어요. 바꾸고 싶으면 Claude에게 말해 주세요.</p>
@@ -1027,7 +1029,8 @@ const demo = {
       db.surveys = db.surveys || {};
       if (p[2] === 'survey' && method === 'GET') return { done: !!db.surveys[`${code}:${qs.get('role')}:${qs.get('num')}`] };
       if (p[2] === 'survey' && method === 'POST') {
-        const st = c.roster.find(s => s.num === +body.num) || fail('명단에 없는 번호예요.');
+        if (body.role === 'teacher') { isT(c) || fail('선생님 비밀번호가 필요해요.'); db.posts.filter(x => x.code === code && x.num > 0).length >= 10 || fail('학급 선플이 10개 이상 모이면 참여할 수 있어요.'); }
+        const st = body.role === 'teacher' ? { num: 0, name: '담임 선생님' } : (c.roster.find(s => s.num === +body.num) || fail('명단에 없는 번호예요.'));
         db.surveys[`${code}:${body.role}:${st.num}`] = { code, role: body.role, num: st.num, name: st.name, answers: body.answers, comment: (body.comment || '').trim(), created: Date.now() };
         this.save(); return { ok: true };
       }
@@ -1676,16 +1679,21 @@ const SURVEY = {
   parent: { title: '학부모 만족도 조사', hi: '자녀의 선플을 응원해 주셔서 감사합니다. 잠시 의견을 들려주세요.', who: '학부모',
     qs: ['자녀의 선플을 보고 대견하거나 기쁘셨나요?', '선플 달기 활동이 자녀의 바른 인터넷 사용에 도움이 된다고 생각하시나요?', '가정에서 자녀와 인터넷 댓글 문화에 대해 이야기 나누는 계기가 되었나요?', '학부모 화면(선플 보기, 가족 응원)은 이용하기 편리했나요?', '이 활동을 다른 학급·학년에도 추천하시겠어요?'],
     cm: '선생님께 하고 싶은 말 (선택)', ph: '예) 아이가 집에서도 댓글을 고운 말로 쓰려고 해요.' },
+  teacher: { title: '선생님 만족도 조사', hi: '우리 반 선플이 10개를 넘었어요! 선생님의 의견을 짧게 들려주세요.', who: '선생님',
+    qs: ['선플 달기 운동이 학생들의 바른 온라인 언어 습관에 도움이 되었나요?', '사이트를 수업과 학급 운영에 쓰기 편했나요?', '학부모 참여(응원·댓글)가 활동에 도움이 되었나요?', '다른 선생님께 이 사이트를 추천하시겠어요?'],
+    cm: '좋았던 점이나 바라는 점 (선택)', ph: '예) 아이들이 공동 목표를 보며 서로 응원해서 좋았어요.' },
 };
 const FACES = [['😢', '전혀 아니에요'], ['🙁', '아니에요'], ['😐', '보통'], ['🙂', '그래요'], ['😍', '매우 그래요']];
-const svKey = (role) => `sunple_sv_${S.me.code}_${role}_${S.me.num}`;
 let svOpen = false; const svSkipped = {};
-async function maybeSurvey(role) {
-  if (!S.me || svOpen || svSkipped[role] || store.get(svKey(role), false)) return;
-  try { const r = await api.req('GET', `class/${encodeURIComponent(S.me.code)}/survey?role=${role}&num=${S.me.num}`); if (r.done) { store.set(svKey(role), true); return; } } catch { return; }
+async function maybeSurvey(role, ctx, force) {
+  ctx = ctx || (S.me ? { code: S.me.code, num: S.me.num } : null);
+  if (!ctx) return;
+  const key = `sunple_sv_${ctx.code}_${role}_${ctx.num}`;
+  if (svOpen || (!force && (svSkipped[role] || store.get(key, false)))) return;
+  try { const r = await api.req('GET', `class/${encodeURIComponent(ctx.code)}/survey?role=${role}&num=${ctx.num}`); if (r.done) { store.set(key, true); if (force) toast('이미 응답해 주셨어요. 고맙습니다! 💜'); return; } } catch { return; }
   if (svOpen) return; svOpen = true;
   const C = SURVEY[role]; const ans = Array(C.qs.length).fill(0);
-  const m = modal(`<img class="cel" src="img/${role === 'parent' ? 'c_heart_bubble' : 'c_cheer_girl'}.webp" alt="" style="height:80px"><h3>${C.title}</h3><p>${C.hi}</p>
+  const m = modal(`<img class="cel" src="img/${role === 'parent' ? 'c_heart_bubble' : role === 'teacher' ? 'happy_laptop' : 'c_cheer_girl'}.webp" alt="" style="height:80px"><h3>${C.title}</h3><p>${C.hi}</p>
     <div class="sv">${C.qs.map((q, i) => `<div class="q"><p>${i + 1}. ${q}</p><div class="sc" data-i="${i}">${FACES.map((f, v) => `<button type="button" data-v="${v + 1}"><span>${f[0]}</span>${f[1]}</button>`).join('')}</div></div>`).join('')}
     <label style="font-weight:800;font-size:15px">${C.cm}</label><textarea data-cm maxlength="300" placeholder="${C.ph}"></textarea></div>
     <div class="msg" data-m></div>
@@ -1698,9 +1706,9 @@ async function maybeSurvey(role) {
     const miss = ans.findIndex(v => !v);
     if (miss >= 0) { $('[data-m]', m).textContent = `${miss + 1}번 질문의 답을 골라 주세요.`; return; }
     try {
-      await api.req('POST', `class/${encodeURIComponent(S.me.code)}/survey`, { role, num: S.me.num, answers: ans, comment: $('[data-cm]', m).value });
-      store.set(svKey(role), true); close();
-      modal(`<img class="cel" src="img/c_cheer_boy.webp" alt=""><h3>고맙습니다! 💜</h3><p>소중한 의견이 선생님께 전달되었어요.</p><div class="acts"><button class="pbtn pink" data-close>확인</button></div>`);
+      await api.req('POST', `class/${encodeURIComponent(ctx.code)}/survey`, { role, num: ctx.num, answers: ans, comment: $('[data-cm]', m).value });
+      store.set(key, true); close(); if (role === 'teacher') tSvBtn();
+      modal(`<img class="cel" src="img/c_cheer_boy.webp" alt=""><h3>고맙습니다! 💜</h3><p>${role === 'teacher' ? '소중한 의견이 운영자에게 전달되었어요.' : '소중한 의견이 선생님께 전달되었어요.'}</p><div class="acts"><button class="pbtn pink" data-close>확인</button></div>`);
     } catch (e) { $('[data-m]', m).textContent = e.message; }
   };
 }
@@ -1726,6 +1734,16 @@ $('#svCopy').onclick = async () => {
   const rows = list.map(r => [r.num, r.name, ...C.qs.map((_, i) => r.answers[i] || ''), (r.comment || '').replace(/[\t\n]/g, ' '), new Date(r.created).toLocaleDateString('ko-KR')]);
   if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n'))) toast(`${C.who} 응답 ${list.length}개를 복사했어요! 엑셀에 붙여 넣어 주세요.`);
 };
+
+/* 선생님 설문 (학급 선플 10개 이상) */
+function tSvBtn() {
+  const w = $('#tSvWrap'); if (!w || !T.code) return;
+  const n = (T.posts || []).length, done = store.get(`sunple_sv_${T.code}_teacher_0`, false);
+  w.innerHTML = done ? '📝 선생님 설문에 응답해 주셨어요. 고맙습니다!'
+    : n >= 10 ? `📝 우리 반 선플이 ${n}개! 선생님 설문(4문항)에 참여해 주세요. <button class="pbtn sm purple" type="button" id="tSvGo">선생님 설문하기</button>`
+    : `📝 학급 선플이 10개 이상 모이면 선생님 설문(4문항)이 열려요. (지금 ${n}개)`;
+  const b = $('#tSvGo'); if (b) b.onclick = () => maybeSurvey('teacher', { code: T.code, num: 0 }, true);
+}
 
 /* ---------- 전국 학교 검색 (나이스) ---------- */
 const OFFICES = [['', '전체'], ['B10', '서울'], ['C10', '부산'], ['D10', '대구'], ['E10', '인천'], ['F10', '광주'], ['G10', '대전'], ['H10', '울산'], ['I10', '세종'],
@@ -1834,7 +1852,8 @@ async function tPosts() {
   const code = T.code, box = $('#tList');
   let all = []; try { all = await api.req('GET', `class/${encodeURIComponent(code)}/posts`); } catch {}
   const ex = all.find(p => p.num === 0); const list = all.filter(p => p.num !== 0);
-  T.posts = list; renderSum();
+  T.posts = list; renderSum(); tSvBtn();
+  if (list.length >= 10) setTimeout(() => { if (T.code === code && !$('#teacher').classList.contains('hidden')) maybeSurvey('teacher', { code, num: 0 }); }, 1200);
   const eb = $('#exTeacher'); eb.innerHTML = '';
   if (ex) eb.appendChild(card(ex, { teacher: true, onDelete: () => $('#tExDel').click() }));
   else eb.innerHTML = '<p class="hint" style="margin:0 0 10px">아직 예시가 없어요. 아래에서 선생님이 남긴 선플을 올려 주세요.</p>';
@@ -2100,37 +2119,38 @@ function svBlock(role, list) {
   return C.qs.map((q, i) => { const avg = list.reduce((a, r) => a + (r.answers[i] || 0), 0) / list.length;
     return `<div class="row"><span>${i + 1}. ${q}</span><div class="b"><i style="width:${avg / 5 * 100}%"></i></div><b>${avg.toFixed(2)}</b></div>`; }).join('')
     + `<div class="row" style="font-weight:800"><span>전체 평균</span><div class="b"><i style="width:${list.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / list.length / 5 * 100}%"></i></div><b>${(list.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / list.length).toFixed(2)}</b></div>`
-    + list.filter(r => r.comment).map(r => `<div class="cm"><b>${r.school ? esc(r.school) + ' ' : ''}${esc(r.className)} ${r.num}번${role === 'parent' ? ' 학부모' : ''}</b> · ${esc(r.comment)}</div>`).join('');
+    + list.filter(r => r.comment).map(r => `<div class="cm"><b>${r.school ? esc(r.school) + ' ' : ''}${esc(r.className)}${role === 'teacher' ? ' 담임 선생님' : ` ${r.num}번${role === 'parent' ? ' 학부모' : ''}`}</b> · ${esc(r.comment)}</div>`).join('');
 }
 function aRender() {
   const code = $('#aClass').value;
   const sv = AD.surveys.filter(r => !code || r.code === code), cls = AD.classes.filter(c => !code || c.code === code);
-  const st = sv.filter(r => r.role === 'student'), pa = sv.filter(r => r.role === 'parent');
+  const st = sv.filter(r => r.role === 'student'), pa = sv.filter(r => r.role === 'parent'), te = sv.filter(r => r.role === 'teacher');
   const stud = cls.reduce((a, c) => a + c.students, 0), posts = cls.reduce((a, c) => a + c.posts, 0), joined = cls.reduce((a, c) => a + c.joined, 0);
   $('#aStats').innerHTML = `
     <div class="st"><b>${cls.length}</b><span>학급</span></div>
     <div class="st"><b>${joined} / ${stud}</b><span>참여 학생 / 전체 학생</span></div>
     <div class="st"><b>${posts}</b><span>올라온 선플</span></div>
-    <div class="st"><b>${st.length} · ${pa.length}</b><span>만족도 응답 (학생 · 학부모)</span></div>`;
-  $('#aSn').textContent = `(${st.length}명)`; $('#aPn').textContent = `(${pa.length}명)`;
-  $('#aSv').innerHTML = svBlock('student', st); $('#aPv').innerHTML = svBlock('parent', pa);
+    <div class="st"><b>${st.length} · ${pa.length} · ${te.length}</b><span>만족도 응답 (학생 · 학부모 · 선생님)</span></div>`;
+  $('#aSn').textContent = `(${st.length}명)`; $('#aPn').textContent = `(${pa.length}명)`; $('#aTn').textContent = `(${te.length}명)`;
+  $('#aCn').textContent = `(${cls.length}개 학급 · 학생 ${stud}명 · 선플 ${posts}개)`;
+  $('#aSv').innerHTML = svBlock('student', st); $('#aPv').innerHTML = svBlock('parent', pa); $('#aTv').innerHTML = svBlock('teacher', te);
   const avg = (l) => l.length ? (l.reduce((a, r) => a + r.answers.reduce((x, y) => x + y, 0) / r.answers.length, 0) / l.length).toFixed(2) : '-';
-  $('#aTbl').innerHTML = `<tr><th style="text-align:left">학교</th><th>학급 코드</th><th style="text-align:left">학급 이름</th><th>학생</th><th>참여</th><th>선플</th><th>공동 목표</th><th>댓글 방식</th><th>학생 응답 (평균)</th><th>학부모 응답 (평균)</th><th>마지막 선플</th></tr>`
-    + (AD.classes.length ? AD.classes.map(c => { const s1 = AD.surveys.filter(r => r.code === c.code && r.role === 'student'), s2 = AD.surveys.filter(r => r.code === c.code && r.role === 'parent');
-      return `<tr class="${code && code !== c.code ? 'zero' : ''}"><td class="nm" style="font-weight:600">${esc(c.school || '-')}</td><td>${esc(c.code)}</td><td class="nm">${esc(c.name)}</td><td>${c.students}</td><td>${c.joined}</td><td class="cnt"><b>${c.posts}</b></td><td>${c.posts} / ${c.goal}${c.posts >= c.goal ? ' 🎉' : ''}</td><td>${c.mode === 'self' ? '학생 직접' : '부모님 대신'}</td><td>${s1.length} (${avg(s1)})</td><td>${s2.length} (${avg(s2)})</td><td>${fdate(c.last)}</td></tr>`; }).join('')
-      : '<tr><td colspan="11" style="padding:20px">아직 학급이 없어요.</td></tr>');
+  $('#aTbl').innerHTML = `<tr><th style="text-align:left">학교</th><th>학급 코드</th><th style="text-align:left">학급 이름</th><th>학생</th><th>참여</th><th>선플</th><th>공동 목표</th><th>댓글 방식</th><th>학생 응답 (평균)</th><th>학부모 응답 (평균)</th><th>선생님 응답 (평균)</th><th>마지막 선플</th></tr>`
+    + (AD.classes.length ? AD.classes.map(c => { const s1 = AD.surveys.filter(r => r.code === c.code && r.role === 'student'), s2 = AD.surveys.filter(r => r.code === c.code && r.role === 'parent'), s3 = AD.surveys.filter(r => r.code === c.code && r.role === 'teacher');
+      return `<tr class="${code && code !== c.code ? 'zero' : ''}"><td class="nm" style="font-weight:600">${esc(c.school || '-')}</td><td>${esc(c.code)}</td><td class="nm">${esc(c.name)}</td><td>${c.students}</td><td>${c.joined}</td><td class="cnt"><b>${c.posts}</b></td><td>${c.posts} / ${c.goal}${c.posts >= c.goal ? ' 🎉' : ''}</td><td>${c.mode === 'self' ? '학생 직접' : '부모님 대신'}</td><td>${s1.length} (${avg(s1)})</td><td>${s2.length} (${avg(s2)})</td><td>${s3.length ? '✅ ' + avg(s3) : (c.posts >= 10 ? '대기' : '-')}</td><td>${fdate(c.last)}</td></tr>`; }).join('')
+      : '<tr><td colspan="12" style="padding:20px">아직 학급이 없어요.</td></tr>');
 }
 $('#aCopy').onclick = async () => {
   const code = $('#aClass').value, sv = AD.surveys.filter(r => !code || r.code === code);
   if (!sv.length) { toast('복사할 응답이 없어요.'); return; }
   const head = ['학교', '학급 코드', '학급 이름', '구분', '번호', ...[1, 2, 3, 4, 5].map(i => '문항' + i), '평균', '의견', '응답 날짜'];
-  const rows = sv.map(r => [r.school || '', r.code, r.className, r.role === 'parent' ? '학부모' : '학생', r.num, ...[0, 1, 2, 3, 4].map(i => r.answers[i] || ''), (r.answers.reduce((a, b) => a + b, 0) / r.answers.length).toFixed(2), String(r.comment || '').replace(/[\t\r\n]+/g, ' '), new Date(r.created).toLocaleDateString('ko-KR')]);
-  const qs = ['', '[문항 안내] 학생: ' + SURVEY.student.qs.map((q, i) => (i + 1) + '. ' + q).join(' / '), '[문항 안내] 학부모: ' + SURVEY.parent.qs.map((q, i) => (i + 1) + '. ' + q).join(' / ')];
+  const rows = sv.map(r => [r.school || '', r.code, r.className, r.role === 'parent' ? '학부모' : r.role === 'teacher' ? '선생님' : '학생', r.role === 'teacher' ? '' : r.num, ...[0, 1, 2, 3, 4].map(i => r.answers[i] || ''), (r.answers.reduce((a, b) => a + b, 0) / r.answers.length).toFixed(2), String(r.comment || '').replace(/[\t\r\n]+/g, ' '), new Date(r.created).toLocaleDateString('ko-KR')]);
+  const qs = ['', '[문항 안내] 학생: ' + SURVEY.student.qs.map((q, i) => (i + 1) + '. ' + q).join(' / '), '[문항 안내] 학부모: ' + SURVEY.parent.qs.map((q, i) => (i + 1) + '. ' + q).join(' / '), '[문항 안내] 선생님: ' + SURVEY.teacher.qs.map((q, i) => (i + 1) + '. ' + q).join(' / ')];
   if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n') + '\n' + qs.join('\n'))) toast(`응답 ${sv.length}개를 복사했어요! 엑셀에 붙여 넣어 주세요.`);
 };
 $('#aCopyCls').onclick = async () => {
-  const head = ['학교', '시·도 교육청', '학급 코드', '학급 이름', '학생 수', '참여 학생', '선플 수', '공동 목표', '부모님 댓글 완료', '학생 응답', '학부모 응답'];
-  const rows = AD.classes.map(c => [c.school || '', c.office || '', c.code, c.name, c.students, c.joined, c.posts, c.goal, c.done, AD.surveys.filter(r => r.code === c.code && r.role === 'student').length, AD.surveys.filter(r => r.code === c.code && r.role === 'parent').length]);
+  const head = ['학교', '시·도 교육청', '학급 코드', '학급 이름', '학생 수', '참여 학생', '선플 수', '공동 목표', '부모님 댓글 완료', '학생 응답', '학부모 응답', '선생님 응답'];
+  const rows = AD.classes.map(c => [c.school || '', c.office || '', c.code, c.name, c.students, c.joined, c.posts, c.goal, c.done, AD.surveys.filter(r => r.code === c.code && r.role === 'student').length, AD.surveys.filter(r => r.code === c.code && r.role === 'parent').length, AD.surveys.filter(r => r.code === c.code && r.role === 'teacher').length]);
   if (await copyText([head, ...rows].map(r => r.join('\t')).join('\n'))) toast('학급별 표를 복사했어요!');
 };
 
