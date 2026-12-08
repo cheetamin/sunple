@@ -792,7 +792,9 @@ body:not(.parent) .parent-only{display:none!important}
         <input id="sumSearch" placeholder="이름·번호 찾기" aria-label="학생 찾기">
         <button class="pbtn sm" id="sumCopy" type="button">📋 학생별 표 복사 (엑셀)</button>
         <button class="pbtn sm" id="sumCopyAll" type="button">📋 선플 내용 전체 복사</button>
+        <button class="pbtn sm purple" id="sumReload" type="button">🔄 새로고침</button>
       </div>
+      <p class="hint" id="sumUpd" style="font-size:12px;margin:-4px 0 8px"></p>
       <div class="sumwrap"><table class="sumtbl" id="sumTbl"></table></div>
       <p class="hint" style="margin-top:8px;font-size:13px">학생 줄을 누르면 그 학생이 올린 선플 내용이 펼쳐져요. 펼친 곳에서 바로 고치거나 지울 수 있어요.</p>
     </div>
@@ -1336,12 +1338,18 @@ function setTab(t) {
 }
 $$('.tab').forEach(b => b.onclick = () => { setTab(b.dataset.tab); if (b.dataset.tab !== 'upload') refresh(); });
 
-async function refresh() {
+const modalOpen = () => $$('.modal').some(m => getComputedStyle(m).display !== 'none');
+/* 우리 반 선플 벽도 30초마다 조용히 새로 불러와요 (글 쓰는 중·창이 열려 있을 땐 쉬어요) */
+setInterval(() => {
+  if (!S.me || document.hidden || $('#app').classList.contains('hidden') || modalOpen() || store.get('sunple_tab', 'wall') === 'upload') return;
+  refresh(true);
+}, 30000);
+async function refresh(quiet) {
   try {
     const [cls, posts] = await Promise.all([api.req('GET', 'class/' + encodeURIComponent(S.me.code)), api.req('GET', `class/${encodeURIComponent(S.me.code)}/posts`)]);
     S.cls = cls; AVMAP = cls.avatars || {}; S.example = posts.find(p => p.num === 0) || null; S.posts = posts.filter(p => p.num !== 0); $('#meAv').src = $('#pAv').src = avatar(S.me.num);
   }
-  catch (e) { toast(e.message); return; }
+  catch (e) { if (!quiet) toast(e.message); return; }
   renderWall(); renderMine(); renderRank(); updateStats();
   applyMode(); bindGuide($('#guideUp'));
   ['#exWall', '#exUp'].forEach(id => { const b = $(id); b.innerHTML = ''; if (S.example) b.appendChild(card(S.example)); });
@@ -1846,11 +1854,12 @@ async function tLoad() {
   T.sch = schoolPicker($('#tSch'), c.school ? { school: c.school, schoolCode: c.schoolCode, office: c.office } : null);
   $('#tName').value = c.name; $('#tGoal').value = c.goal; $$('[name=tMode]').forEach(r => r.checked = r.value === (c.mode === 'self' ? 'self' : 'parent')); $('#tGuide').value = c.guide || DEFAULT_GUIDE; $('#tNewPin').value = '';
   R = c.roster.map(s => ({ ...s })); renderRoster();
-  await tPosts(); tSurveys();
+  await tPosts(); tSurveys(); tLast = Date.now(); tUpd();
 }
 async function tPosts() {
   const code = T.code, box = $('#tList');
-  let all = []; try { all = await api.req('GET', `class/${encodeURIComponent(code)}/posts`); } catch {}
+  let all; try { all = await api.req('GET', `class/${encodeURIComponent(code)}/posts`); } catch { if (T.posts) return; all = []; }
+  if (T.code !== code) return;
   const ex = all.find(p => p.num === 0); const list = all.filter(p => p.num !== 0);
   T.posts = list; renderSum(); tSvBtn();
   if (list.length >= 10) setTimeout(() => { if (T.code === code && !$('#teacher').classList.contains('hidden')) maybeSurvey('teacher', { code, num: 0 }); }, 1200);
@@ -1889,8 +1898,21 @@ let sumFilter = 'all', sumOpen = new Set();
 $$('.ttabbar .tt').forEach(b => b.onclick = () => {
   $$('.ttabbar .tt').forEach(x => x.classList.toggle('on', x === b));
   $('#tv-set').classList.toggle('hidden', b.dataset.tv !== 'set'); $('#tv-sum').classList.toggle('hidden', b.dataset.tv !== 'sum');
-  if (b.dataset.tv === 'sum') renderSum();
+  if (b.dataset.tv === 'sum') { renderSum(); tReload(); }
 });
+/* 실시간 반영: 관리실이 열려 있으면 20초마다 새 선플·하트·설문을 다시 불러와요 */
+let tBusy = false, tLast = 0;
+async function tReload(manual) {
+  if (!T.code || tBusy) return;
+  if (!manual && (document.hidden || $('#teacher').classList.contains('hidden') || modalOpen())) return;
+  tBusy = true; const b = $('#sumReload'); if (manual && b) b.disabled = true;
+  try { await Promise.all([tPosts(), tSurveys()]); tLast = Date.now(); tUpd(); if (manual) toast('최신 내용으로 바꿨어요!'); }
+  finally { tBusy = false; if (b) b.disabled = false; }
+}
+function tUpd() { const u = $('#sumUpd'); if (u && tLast) u.textContent = `⏱ ${fdate(tLast)} 기준 · 20초마다 자동으로 새로 불러와요`; }
+$('#sumReload').onclick = () => tReload(true);
+setInterval(() => tReload(), 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - tLast > 5000) tReload(); });
 $$('#sumFilter .fchip').forEach(b => b.onclick = () => { $$('#sumFilter .fchip').forEach(x => x.classList.toggle('on', x === b)); sumFilter = b.dataset.f; renderSum(); });
 $('#sumSearch').addEventListener('input', () => renderSum());
 function sumRows() {
