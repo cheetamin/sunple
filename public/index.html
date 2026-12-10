@@ -1339,11 +1339,11 @@ function setTab(t) {
 $$('.tab').forEach(b => b.onclick = () => { setTab(b.dataset.tab); if (b.dataset.tab !== 'upload') refresh(); });
 
 const modalOpen = () => $$('.modal').some(m => getComputedStyle(m).display !== 'none');
-/* 우리 반 선플 벽도 30초마다 조용히 새로 불러와요 (글 쓰는 중·창이 열려 있을 땐 쉬어요) */
+/* 우리 반 선플 벽도 2분마다 조용히 새로 불러와요 (글 쓰는 중·창이 열려 있을 땐 쉬어요) */
 setInterval(() => {
   if (!S.me || document.hidden || $('#app').classList.contains('hidden') || modalOpen() || store.get('sunple_tab', 'wall') === 'upload') return;
   refresh(true);
-}, 30000);
+}, 120000);
 async function refresh(quiet) {
   try {
     const [cls, posts] = await Promise.all([api.req('GET', 'class/' + encodeURIComponent(S.me.code)), api.req('GET', `class/${encodeURIComponent(S.me.code)}/posts`)]);
@@ -1900,7 +1900,7 @@ $$('.ttabbar .tt').forEach(b => b.onclick = () => {
   $('#tv-set').classList.toggle('hidden', b.dataset.tv !== 'set'); $('#tv-sum').classList.toggle('hidden', b.dataset.tv !== 'sum');
   if (b.dataset.tv === 'sum') { renderSum(); tReload(); }
 });
-/* 실시간 반영: 관리실이 열려 있으면 20초마다 새 선플·하트·설문을 다시 불러와요 */
+/* 실시간 반영: 관리실이 열려 있으면 1분마다 새 선플·하트·설문을 다시 불러와요 */
 let tBusy = false, tLast = 0;
 async function tReload(manual) {
   if (!T.code || tBusy) return;
@@ -1909,9 +1909,9 @@ async function tReload(manual) {
   try { await Promise.all([tPosts(), tSurveys()]); tLast = Date.now(); tUpd(); if (manual) toast('최신 내용으로 바꿨어요!'); }
   finally { tBusy = false; if (b) b.disabled = false; }
 }
-function tUpd() { const u = $('#sumUpd'); if (u && tLast) u.textContent = `⏱ ${fdate(tLast)} 기준 · 20초마다 자동으로 새로 불러와요`; }
+function tUpd() { const u = $('#sumUpd'); if (u && tLast) u.textContent = `⏱ ${fdate(tLast)} 기준 · 1분마다 자동으로 새로 불러와요`; }
 $('#sumReload').onclick = () => tReload(true);
-setInterval(() => tReload(), 20000);
+setInterval(() => tReload(), 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - tLast > 5000) tReload(); });
 $$('#sumFilter .fchip').forEach(b => b.onclick = () => { $$('#sumFilter .fchip').forEach(x => x.classList.toggle('on', x === b)); sumFilter = b.dataset.f; renderSum(); });
 $('#sumSearch').addEventListener('input', () => renderSum());
